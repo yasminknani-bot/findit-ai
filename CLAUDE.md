@@ -2,6 +2,7 @@
 
 FindIt AI is a Hebrew, RTL lost-and-found service for university campuses with AI matching.
 Design system: **Campus Compass** (`DESIGN.md`). Product name in UI: **FindIt AI**.
+Product definition (problem, users, survey, success metrics, MVP scope): `docs/product-definition.md`. It is the source of truth for flows and scope.
 
 The project has four parts:
 1. **App prototype**: four mobile screens as plain HTML + Tailwind CDN.
@@ -13,6 +14,7 @@ The project has four parts:
 
 ```
 CLAUDE.md, DESIGN.md, stitch-brief.md
+docs/           product-definition.md (Hebrew product spec: stages 1–3)
 app/            code.html, "code (1).html", "code (3).html", "code (5).html"
 app/screens/    reference screenshots of the app screens (screen*.png)
 sites/v1-clean/project/        canvas.json + Main.dc.html  (version 1)
