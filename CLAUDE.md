@@ -3,6 +3,7 @@
 FindIt AI is a Hebrew, RTL lost-and-found service for university campuses with AI matching.
 Design system: **Campus Compass** (`DESIGN.md`). Product name in UI: **FindIt AI**.
 Product definition (problem, users, survey, success metrics, MVP scope): `docs/product-definition.md`. It is the source of truth for flows and scope.
+MVP work plan (stages 0–7, decisions, data model, matching rules): `docs/mvp-plan.md`. Tick its checkboxes as stages are done.
 
 The project has four parts:
 1. **App prototype**: four mobile screens as plain HTML + Tailwind CDN.
@@ -14,8 +15,9 @@ The project has four parts:
 
 ```
 CLAUDE.md, DESIGN.md, stitch-brief.md
-docs/           product-definition.md (Hebrew product spec: stages 1–3)
-app/            code.html, "code (1).html", "code (3).html", "code (5).html"
+docs/           product-definition.md (Hebrew product spec: stages 1–3), mvp-plan.md (work plan)
+app/            home-feed.html, my-reports.html, report-item.html, match-comparison.html
+app/assets/     tailwind-config.js (shared tokens), base.css, ui.js (toast)
 app/screens/    reference screenshots of the app screens (screen*.png)
 sites/v1-clean/project/        canvas.json + Main.dc.html  (version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
@@ -31,12 +33,14 @@ The canvases live on claude.ai. The `sites/` folders are snapshots of their file
 | File | Screen | `shell-type` | Contents |
 |---|---|---|---|
 | `DESIGN.md` | Design system | — | Tokens in YAML front matter + prose rules. Source of truth |
-| `code.html` | Home Feed (`home-feed`) | `mobile_tab` | Hero, lost/found CTAs, AI match banner, search, quick AI agent, categories, recent reports |
-| `code (1).html` | My Reports (`my-reports`) | `mobile_tab` | AI alert, Reports/Notifications tabs, status filters, report cards, FAB |
-| `code (3).html` | Report Item (`report-item`) | `mobile_stack` | Lost/found toggle, AI autofill + voice sim, report form, photo upload, match modal |
-| `code (5).html` | AI Match Comparison | `mobile_stack` | Score breakdown, side-by-side reports, secure verification, return stepper |
+| `home-feed.html` | Home Feed (`home-feed`) | `mobile_tab` | Hero, lost/found CTAs, AI match banner, search, quick AI agent, categories, recent reports |
+| `my-reports.html` | My Reports (`my-reports`) | `mobile_tab` | Match alert, Reports/Notifications tabs, status filters, report cards |
+| `report-item.html` | Report Item (`report-item`) | `mobile_stack` | Lost/found toggle, AI autofill + voice sim, report form, photo upload, match modal |
+| `match-comparison.html` | AI Match Comparison | `mobile_stack` | Score breakdown, side-by-side reports, secure verification, return stepper |
 
-Suggested renames: `home-feed.html`, `my-reports.html`, `report-item.html`, `match-comparison.html`.
+Every screen loads, in order: Rubik + Material Symbols (once), `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, `assets/ui.js`. Don't inline the Tailwind config again. Use `FindIt.toast()` instead of `alert()`.
+
+The stack is static HTML with no server and no API key (see `docs/mvp-plan.md`): data goes through one store backed by `localStorage`, matching is computed in JS, and the AI agent is a simulation.
 
 **Navigation (`data-path`)**:
 - Paths: `home-feed`, `search-browse`, `report-item`, `report-lost`, `report-found`, `matches-notifications`, `my-reports`, `profile-settings`.
@@ -149,24 +153,10 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 
 ## Known issues in the app prototype
 
-These were confirmed by `items-checker`.
+Stage 0 of `docs/mvp-plan.md` fixed the issues `items-checker` had found: privacy leaks, inconsistent demo data, non-existent Tailwind classes, radius and color drift, the duplicated config, English headers, the broken logo, gendered copy, emoji, gradient washes, `alert()`, `user-scalable=no`, the redundant FAB, `data-alt`, and touch targets under 44px.
 
-- **Privacy leaks:**
-  - "כרטיס סטודנט - איתי כהן" in `code (1).html`.
-  - "ע״י יואב מ." in `code (3).html`.
-  - Secret marks shown in public cards: "מדבקת כוכב כסוף", and "צבע הדיסק-און-קי", which also doesn't fit the keys item.
-- **Inconsistent demo data:**
-  - The headphones match is shown as 92% / 88% / 96%. The 96% is on a wallet that has no lost report.
-  - The location is given as library floor 2 vs "בניין 4".
-  - The photo boost is given as 84% vs 74%.
-  - The reports badge says 3, but there are 4 cards.
-  - The TWS earbuds have no lost/found type.
-- **Tailwind v3 classes that don't exist:** `w-22 h-22`, `w-15 h-15`, `h-13`, `shadow-xs`, `no-scrollbar`.
-  - Home feed thumbnails render full-width as a result.
-  - Fix with arbitrary values such as `w-[88px]`.
-- **Radius drift:** `borderRadius` in the Tailwind config doesn't match `DESIGN.md`.
-- **Color drift:** the prose colors in `DESIGN.md` differ from the tokens, and the spec's hairline borders are missing.
-- **Duplication:** the Tailwind config is repeated in every file, and Material Symbols loads twice.
-- **Header and logo:** some header titles are in English. The logo image is broken.
-- **Gendered copy:** "לחצי", "ארנק עור לגבר" / "גברי".
-- **Accessibility gaps:** `user-scalable=no`, `alert()` popups, a redundant FAB, and `data-alt` used instead of `alt`.
+Still open:
+- The screens are static: buttons and filters are demo-only, and every `href` is still `#`. Stage 1 wires navigation and data.
+- `search-browse`, `matches-notifications`, `profile-settings`, login and the campus-office queue don't exist yet.
+- The building list in `report-item.html` is generic. It waits for the real list of buildings on the Mount Scopus campus.
+- The photos and profile avatar are remote placeholder images.

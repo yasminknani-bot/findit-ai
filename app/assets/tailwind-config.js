@@ -1,5 +1,7 @@
 /* FindIt AI — shared Tailwind CDN config. Tokens come from DESIGN.md (Campus Compass).
    Load right after https://cdn.tailwindcss.com in every screen. */
+/* Guard: keeps the page from throwing if the CDN script failed to load. */
+window.tailwind = window.tailwind || {};
 tailwind.config = {
   theme: {
     extend: {

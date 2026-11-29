@@ -141,13 +141,14 @@ The design movement combines **Modern High-Clarity Corporate** with **Soft Acade
 
 The palette balances collegiate trust with vibrant, modern discovery accents. 
 
-- **Primary (`#1E40AF` / `#2563EB`):** Deep Trust Blue acts as the visual bedrock. It is reserved for primary navigation, critical interactive buttons, and verified academic markers.
-- **Secondary (`#0D9488` / `#14B8A6`):** Vibrant Teal acts as the "match" and AI discovery agent. It highlights successful automated matches, search filters, and energetic callouts.
+- **Primary (`#00288E` / container `#1E40AF`):** Deep Trust Blue acts as the visual bedrock. It is reserved for primary navigation, critical interactive buttons, and verified academic markers.
+- **Secondary (`#006A61` / container `#86F2E4`):** Vibrant Teal acts as the "match" and AI discovery agent. It highlights successful automated matches, search filters, and energetic callouts.
 - **Status Accents:**
-  - *Rose (`#E11D48`):* Signals active lost reports requiring attention.
-  - *Amber (`#D97706`):* Signals pending verification and AI review matches.
-  - *Emerald (`#059669`):* Signals resolved, safely returned, and archived items.
-- **Neutrals & Surfaces (`#F8FAFC` to `#FFFFFF`):** High-clarity off-white slate foundation paired with soft borders (`#E2E8F0`) keeps contrast gentle under classroom fluorescent lights and direct sunlight alike.
+  - *Rose / error (`#BA1A1A`, container `#FFDAD6`):* Signals active lost reports requiring attention.
+  - *Amber / tertiary (`#FFDCC3` with `#6E3900` text):* Signals possible matches and pending verification.
+  - *Emerald (`#D1FAE5` with `#047857` text):* Signals items safely returned to their owner.
+  - *Neutral (`#ECEEF0` with `#444653` text):* Signals paused cases (handed to the campus office) and archived reports.
+- **Neutrals & Surfaces (`#F7F9FB` to `#FFFFFF`):** High-clarity off-white slate foundation paired with soft borders (`#E2E8F0`) keeps contrast gentle under classroom fluorescent lights and direct sunlight alike.
 
 ## Typography
 
@@ -170,7 +171,7 @@ Layouts conform to a structured fluid grid system engineered for cross-device re
 
 Visual hierarchy leverages **Tonal Layering** paired with **Subtle Tinted Shadows** to deliver tactile depth without visual clutter:
 
-- **Base Layer (Level 0):** Pure slate backdrop (`#F8FAFC`).
+- **Base Layer (Level 0):** Pure slate backdrop (`#F7F9FB`).
 - **Surface Layer (Level 1):** Solid white card containers (`#FFFFFF`) framed with a subtle border (`1px solid #E2E8F0`).
 - **Interactive Hover Layer (Level 2):** Subtle elevation using a diffuse blue-tinted shadow: `0 8px 24px -4px rgba(30, 64, 175, 0.08)`.
 - **Floating Overlays & Modals (Level 3):** Dropdown sheets, match drawers, and search modals utilize `0 20px 32px -8px rgba(15, 23, 42, 0.12)` with light background blur (`backdrop-filter: blur(8px)`).
@@ -186,18 +187,20 @@ The design system uses a rounded shape language (`roundedness: 2`, base 0.5rem /
 ## Components
 
 - **Buttons:**
-  - *Primary:* `#1E40AF` solid fill, white text, 8px corner radius, 12px vertical / 20px horizontal padding.
-  - *Secondary / AI Match:* `#0D9488` background or subtle teal wash (`#CCFBF1` surface with `#0F766E` text).
+  - *Primary:* `#1E40AF` (primary-container) or `#00288E` solid fill, white text, 8px corner radius, 12px vertical / 20px horizontal padding.
+  - *Secondary / AI Match:* `#006A61` background, or a flat light teal surface (`#86F2E4` at 20–30% with `#006F66` text). No gradients.
   - *Icons:* Placed at the inline-start position (on the right in Hebrew RTL layouts).
 - **Status Chips & Badges:**
   - Pill-shaped (`rounded-full`) with high-contrast text and low-opacity backgrounds:
-    - *Lost:* `#FFE4E6` background, `#BE123C` text, dot indicator.
-    - *Pending Match:* `#FEF3C7` background, `#B45309` text, pulsing animation indicator.
-    - *Returned:* `#D1FAE5` background, `#047857` text, checkmark indicator.
+    - *Lost (אבד):* `#FFDAD6` background, `#93000A` text, dot indicator.
+    - *Possible match / verifying (התאמה אפשרית / בתהליך אימות):* `#FFDCC3` background, `#2F1500`–`#6E3900` text, pulsing dot.
+    - *Found (נמצא):* `#86F2E4` background, `#006F66` text, dot indicator.
+    - *Returned (הוחזר לבעליו):* `#D1FAE5` background, `#047857` text, checkmark indicator.
+    - *Paused / archived (מושהה / בארכיון):* `#ECEEF0` background, `#444653` text, no indicator.
 - **Cards (Item Listing):**
-  - Crisp `#FFFFFF` surface with `#E2E8F0` hairline border and 12px radius. Image preview on the right, textual metadata, status badge, and location tag arranged sequentially from right to left.
+  - Crisp `#FFFFFF` surface with `#E2E8F0` hairline border (`border-hairline`) and 12px radius (`rounded-md`). Image preview on the right, textual metadata, status badge, and location tag arranged sequentially from right to left.
 - **Input Fields & Search:**
-  - Background `#FFFFFF` with `#CBD5E1` border, transitioning to a focused 2px ring in primary blue (`#2563EB`). Magnifier and category icons sit at the right edge; clear buttons sit at the left edge.
+  - Background `#FFFFFF` with `#CBD5E1` border, transitioning to a focused border in primary blue (`#1E40AF`). Magnifier and category icons sit at the right edge; clear buttons sit at the left edge.
 - **Checkboxes & Radios:**
   - 20px accessible touch footprint, soft 4px radius for checkboxes, `#1E40AF` checked state with clear white confirmation checkmark.
 - **AI Match Card (Campus Specific):**
