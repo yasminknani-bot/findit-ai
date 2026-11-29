@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — חיפוש ומאגר</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header data-app-header data-title="חיפוש ומאגר"></header>
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-28 flex flex-col gap-space-md">
+<h2 class="font-headline-md text-headline-md text-on-surface">חיפוש ומאגר</h2>
+
+<form class="flex flex-col gap-space-sm" id="search-form" role="search">
+<div class="relative">
+<label class="sr-only" for="q">חיפוש חופשי</label>
+<span aria-hidden="true" class="material-symbols-outlined absolute right-3 top-3.5 text-on-surface-variant text-[22px] pointer-events-none">search</span>
+<input class="w-full h-[52px] pr-11 pl-3 rounded-md border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="q" name="q" placeholder="למשל: אוזניות שחורות בספרייה" type="search"/>
+</div>
+<div id="agent-hint"></div>
+
+<div aria-label="סוג דיווח" class="bg-surface-container p-1 rounded-full flex" role="group" id="type-group">
+<button aria-pressed="true" class="type-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg" data-type="" type="button">הכל</button>
+<button aria-pressed="false" class="type-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg" data-type="lost" type="button">אבדו</button>
+<button aria-pressed="false" class="type-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg" data-type="found" type="button">נמצאו</button>
+</div>
+
+<details class="rounded-md bg-surface-container-lowest border border-hairline" id="filters">
+<summary class="min-h-[48px] px-space-md flex items-center justify-between cursor-pointer font-label-lg text-label-lg"><span>סינון מתקדם</span><span class="font-label-md text-label-md text-primary" id="filter-count"></span></summary>
+<div class="p-space-md pt-0 grid grid-cols-2 gap-space-sm">
+<label class="flex flex-col gap-1 font-label-md text-label-md col-span-2">סוג חפץ<select class="h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md" id="category"><option value="">כל הסוגים</option></select></label>
+<label class="flex flex-col gap-1 font-label-md text-label-md">צבע<select class="h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md" id="color"><option value="">כל הצבעים</option></select></label>
+<label class="flex flex-col gap-1 font-label-md text-label-md">מיקום<select class="h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md" id="building"><option value="">כל הקמפוס</option></select></label>
+<label class="flex flex-col gap-1 font-label-md text-label-md">מתאריך<input class="h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md" id="from" type="date"/></label>
+<label class="flex flex-col gap-1 font-label-md text-label-md">עד תאריך<input class="h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md" id="to" type="date"/></label>
+<button class="col-span-2 min-h-[44px] rounded bg-surface-container text-on-surface font-label-lg text-label-lg" id="clear" type="button">ניקוי כל הסינונים</button>
+</div>
+</details>
+</form>
+
+<p aria-live="polite" class="font-label-md text-label-md text-on-surface-variant" id="count"></p>
+<div class="flex flex-col gap-space-md" id="results"></div>
+</main>
+<nav data-tabbar="search-browse"></nav>
+<script>
+(function () {
+  const { store, render: R, catalog, agent } = FindIt;
+  if (!store.auth.currentUser()) return;
+  const $ = (id) => document.getElementById(id);
+  const fill = (sel, list) => list.forEach(x => sel.add(new Option(x.label, x.id)));
+  fill($('category'), catalog.categories); fill($('color'), catalog.colors); fill($('building'), catalog.buildings);
+
+  const p = new URLSearchParams(location.search);
+  const state = { q: p.get('q') || '', type: p.get('type') || '', category: p.get('category') || '',
+    color: p.get('color') || '', buildingId: p.get('building') || '', from: p.get('from') || '', to: p.get('to') || '' };
+
+  function syncInputs() {
+    $('q').value = state.q; $('category').value = state.category; $('color').value = state.color;
+    $('building').value = state.buildingId; $('from').value = state.from; $('to').value = state.to;
+    document.querySelectorAll('.type-btn').forEach(b => {
+      const on = b.dataset.type === state.type;
+      b.setAttribute('aria-pressed', on);
+      b.className = 'type-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg ' + (on ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant');
+    });
+    const n = ['category', 'color', 'buildingId', 'from', 'to'].filter(k => state[k]).length;
+    $('filter-count').textContent = n ? n + ' פעילים' : '';
+    if (n) $('filters').open = true;
+  }
+
+  // The simulated agent reads the free text and offers matching filters
+  function agentHint() {
+    const f = agent.parse(state.q).fields;
+    const picks = [];
+    if (f.category && f.category !== state.category) picks.push(['category', f.category, R.categoryLabel(f.category)]);
+    if (f.color && f.color !== state.color) picks.push(['color', f.color, R.colorLabel(f.color)]);
+    if (f.buildingId && f.buildingId !== state.buildingId) picks.push(['buildingId', f.buildingId, catalog.building(f.buildingId).label]);
+    $('agent-hint').innerHTML = state.q && picks.length
+      ? '<div class="rounded-md bg-secondary-container/20 border border-hairline p-space-sm flex flex-wrap items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-secondary text-[18px]">smart_toy</span>'
+        + '<span class="font-body-sm text-body-sm">הסוכן זיהה: ' + picks.map(x => R.esc(x[2])).join(' · ') + '</span>'
+        + '<button class="min-h-[44px] px-space-sm rounded bg-secondary text-on-secondary font-label-md text-label-md" id="apply-agent" type="button">סינון לפי זה</button></div>'
+      : '';
+    const btn = $('apply-agent');
+    if (btn) btn.addEventListener('click', () => { picks.forEach(x => state[x[0]] = x[1]); state.q = ''; update(); $('count').focus(); });
+  }
+
+  function update() {
+    syncInputs(); agentHint();
+    const results = store.reports.listPublic(state);
+    $('count').textContent = results.length ? 'נמצאו ' + results.length + ' דיווחים' : '';
+    $('results').innerHTML = results.length
+      ? results.map(r => R.reportCard(r, { actions: R.publicActions(r) })).join('')
+      : R.emptyState('search_off', 'לא נמצאו דיווחים', 'נסו מילים אחרות או פחות סינונים. אפשר גם לדווח, ונודיע לכם כשיופיע דיווח מתאים.',
+        '<a class="' + R.BTN.primary + ' mt-space-xs" href="report-item.html?mode=lost">דיווח על חפץ שאבד</a>');
+    const qs = new URLSearchParams();
+    Object.entries({ q: state.q, type: state.type, category: state.category, color: state.color, building: state.buildingId, from: state.from, to: state.to })
+      .forEach(([k, v]) => v && qs.set(k, v));
+    history.replaceState(null, '', 'search-browse.html' + (qs.toString() ? '?' + qs : ''));
+  }
+
+  $('count').tabIndex = -1;
+  $('search-form').addEventListener('submit', (e) => { e.preventDefault(); state.q = $('q').value.trim(); update(); });
+  $('q').addEventListener('input', () => { state.q = $('q').value.trim(); update(); });
+  [['category', 'category'], ['color', 'color'], ['building', 'buildingId'], ['from', 'from'], ['to', 'to']]
+    .forEach(([id, key]) => $(id).addEventListener('change', () => { state[key] = $(id).value; update(); }));
+  document.querySelectorAll('.type-btn').forEach(b => b.addEventListener('click', () => { state.type = b.dataset.type; update(); }));
+  $('clear').addEventListener('click', () => { Object.assign(state, { category: '', color: '', buildingId: '', from: '', to: '' }); update(); });
+  update();
+})();
+</script>
+</body></html>

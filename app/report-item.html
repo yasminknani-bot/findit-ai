@@ -1,470 +1,248 @@
 <!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — דיווח חדש</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header data-app-header data-back data-title="דיווח חדש"></header>
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md">
 
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/store.js"></script><script src="assets/ui.js"></script>
-  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()"><span class="material-symbols-outlined text-[24px]">arrow_forward</span></button><span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">travel_explore</span></span><h1 class="font-headline-sm text-headline-sm text-on-surface">דיווח חדש</h1></div><div class="flex items-center gap-space-xs"><button aria-label="פעולות נוספות" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><a aria-label="פרופיל והגדרות" class="w-11 h-11 flex items-center justify-center rounded-full hover:opacity-85 transition-opacity" data-path="profile-settings" href="#"><span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center" data-avatar></span></a></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
-<!-- Type Selector Segmented Pill -->
-<section class="px-margin-mobile pt-space-md">
-<div class="bg-surface-container p-1 rounded-full flex relative items-center shadow-sm">
-<button class="flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs bg-primary text-on-primary shadow-md min-h-[44px]" id="tab-lost" onclick="switchMode('lost')">
-<span class="material-symbols-outlined text-[18px]">search</span>
-<span>איבדתי חפץ</span>
-</button>
-<button class="flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs text-on-surface-variant hover:text-on-surface min-h-[44px]" id="tab-found" onclick="switchMode('found')">
-<span class="material-symbols-outlined text-[18px]">front_hand</span>
-<span>מצאתי חפץ</span>
-</button>
+<div aria-label="סוג הדיווח" class="bg-surface-container p-1 rounded-full flex" role="group">
+<button aria-pressed="true" class="mode-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg flex items-center justify-center gap-1" data-mode="lost" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">search</span>איבדתי חפץ</button>
+<button aria-pressed="false" class="mode-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg flex items-center justify-center gap-1" data-mode="found" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">front_hand</span>מצאתי חפץ</button>
 </div>
+
+<!-- Simulated AI agent -->
+<section aria-labelledby="agent-title" class="rounded-md bg-secondary-container/20 border border-hairline p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-secondary text-[20px]">smart_toy</span><h2 class="font-label-lg text-label-lg text-secondary" id="agent-title">סוכן FindIt AI</h2><span class="px-2 py-0.5 rounded-full bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">הדגמה</span></div>
+<label class="font-body-sm text-body-sm text-on-surface-variant" for="agent-text">תארו במשפט אחד מה קרה, והסוכן ימלא את הטופס. בדקו את הפרטים לפני הפרסום.</label>
+<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="agent-text" placeholder="איבדתי ארנק שחור ליד הספרייה אתמול" rows="2"></textarea>
+<button class="self-start inline-flex items-center gap-1 min-h-[44px] px-space-md rounded bg-secondary text-on-secondary font-label-lg text-label-lg" id="agent-btn" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[18px]">magic_button</span>מילוי אוטומטי</button>
+<div aria-live="polite" id="agent-result"></div>
 </section>
-<!-- Interactive AI Prompt & Voice Agent -->
-<section class="px-margin-mobile pt-space-md">
-<div class="bg-secondary-container/20 border border-hairline rounded-md p-space-md shadow-sm relative overflow-hidden">
-<div class="flex items-start gap-space-sm mb-space-sm">
-<div class="w-10 h-10 rounded-full bg-secondary text-on-secondary flex items-center justify-center shadow-sm shrink-0">
-<span class="material-symbols-outlined text-[20px]">auto_awesome</span>
-</div>
-<div class="flex-1 min-w-0">
-<div class="flex items-center gap-space-xs">
-<span class="font-label-lg text-label-lg text-secondary">סוכן FindIt AI (הדגמה)</span>
-<span class="inline-flex w-2 h-2 rounded-full bg-secondary animate-ping"></span>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-            תארו במשפט אחד מה קרה, והסוכן ימלא את הטופס. בדקו את הפרטים לפני הפרסום.
-          </p>
-</div>
-</div>
-<!-- Quick Magic Filler Chips / Trigger Box -->
-<div class="bg-surface-container-lowest/80 backdrop-blur-md rounded p-space-sm shadow-xs flex flex-col gap-space-sm">
-<div class="flex items-center justify-between gap-space-xs">
-<div class="flex items-center gap-1.5 min-w-0">
-<span class="material-symbols-outlined text-[18px] text-primary">chat_bubble_outline</span>
-<button class="min-h-[44px] text-right truncate font-body-sm text-body-sm text-primary font-medium hover:underline" onclick="autofillWithAI('איבדתי ארנק שחור ליד הספרייה ביום ראשון')">
-              "איבדתי ארנק עור שחור ליד הספרייה ביום ראשון..."
-            </button>
-</div>
-<button type="button" aria-label="הקלטה קולית (הדגמה)" class="w-11 h-11 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0 hover:bg-primary-container hover:text-on-primary transition-colors" id="voice-btn" onclick="toggleVoiceSim()">
-<span class="material-symbols-outlined text-[18px]">mic</span>
-</button>
-</div>
-<button class="w-full bg-secondary-fixed/50 hover:bg-secondary-fixed text-on-secondary-fixed-variant rounded py-1.5 px-space-sm flex items-center justify-center gap-space-xs font-label-md text-label-md transition-colors min-h-[44px]" onclick="autofillWithAI('איבדתי ארנק שחור ליד הספרייה ביום ראשון')">
-<span class="material-symbols-outlined text-[16px]">magic_button</span>
-<span>מילוי אוטומטי של השדות מהמשפט</span>
-</button>
-</div>
-</div>
-</section>
-<!-- Structured Form -->
-<form class="px-margin-mobile pt-space-lg flex flex-col gap-space-lg" id="report-form" onsubmit="event.preventDefault(); triggerSubmitSequence();">
-<!-- 1. Category Visual Selector -->
+
+<form class="flex flex-col gap-space-lg" id="report-form" novalidate>
+<p class="hidden rounded bg-error-container text-on-error-container font-body-sm text-body-sm p-space-sm" id="form-error" role="alert" tabindex="-1"></p>
+
+<fieldset class="flex flex-col gap-space-xs">
+<legend class="font-label-lg text-label-lg mb-space-xs">סוג החפץ <span class="text-error">*</span></legend>
+<div class="grid grid-cols-4 gap-1.5" id="category-group"></div>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="category"></p>
+</fieldset>
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">category</span>
-<span>קטגוריית החפץ</span>
-</span>
-<span class="font-body-sm text-body-sm text-error">* חובה</span>
-</label>
-<div class="grid grid-cols-5 gap-1.5 pt-1" id="category-selector">
-<button aria-pressed="false" class="cat-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-md flex flex-col items-center justify-center gap-1 shadow-xs transition-all ring-0 text-center" onclick="selectCategory(this, 'electronics')" type="button">
-<div class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">devices</span>
+<label class="font-label-lg text-label-lg" for="title">מה החפץ? <span class="text-error">*</span></label>
+<input class="w-full h-12 px-3 rounded border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="title" placeholder="למשל: אוזניות שחורות מעל האוזן" type="text"/>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="title"></p>
 </div>
-<span class="font-label-sm text-label-sm leading-tight">אלקטרוניקה</span>
-</button>
-<button aria-pressed="false" class="cat-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-md flex flex-col items-center justify-center gap-1 shadow-xs transition-all ring-0 text-center" onclick="selectCategory(this, 'keys')" type="button">
-<div class="w-9 h-9 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">key</span>
-</div>
-<span class="font-label-sm text-label-sm leading-tight">מפתחות</span>
-</button>
-<button aria-pressed="false" class="cat-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-md flex flex-col items-center justify-center gap-1 shadow-xs transition-all ring-0 text-center" onclick="selectCategory(this, 'wallets')" type="button">
-<div class="w-9 h-9 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
-</div>
-<span class="font-label-sm text-label-sm leading-tight">ארנק/כרטיס</span>
-</button>
-<button aria-pressed="false" class="cat-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-md flex flex-col items-center justify-center gap-1 shadow-xs transition-all ring-0 text-center" onclick="selectCategory(this, 'bags')" type="button">
-<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">backpack</span>
-</div>
-<span class="font-label-sm text-label-sm leading-tight">תיקים</span>
-</button>
-<button aria-pressed="false" class="cat-pill bg-surface-container-lowest hover:bg-surface-container text-on-surface p-2 rounded-md flex flex-col items-center justify-center gap-1 shadow-xs transition-all ring-0 text-center" onclick="selectCategory(this, 'personal')" type="button">
-<div class="w-9 h-9 rounded-full bg-surface-container-high text-on-surface-variant flex items-center justify-center">
-<span class="material-symbols-outlined text-[20px]">sentiment_satisfied</span>
-</div>
-<span class="font-label-sm text-label-sm leading-tight">אישי/אחר</span>
-</button>
-</div>
-</div>
-<!-- 2. Item Name -->
+
+<fieldset class="flex flex-col gap-space-xs">
+<legend class="font-label-lg text-label-lg mb-space-xs">צבע עיקרי <span class="text-error">*</span></legend>
+<div class="flex flex-wrap gap-space-xs" id="color-group"></div>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="color"></p>
+</fieldset>
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="item-name">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">label</span>
-<span>שם או סוג החפץ</span>
-</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">ספציפי ככל האפשר</span>
-</label>
-<div class="relative">
-<input class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface placeholder:text-outline rounded py-3 pr-10 pl-3 font-body-md text-body-md shadow-xs focus:outline-none focus:bg-surface-container-low transition-colors" id="item-name" placeholder="למשל: אוזניות סוני WH-1000XM4, מפתחות עם מחזיק ירוק" type="text"/>
-<span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-3.5 pointer-events-none">edit_note</span>
+<label class="font-label-lg text-label-lg" for="brand">מותג <span class="font-body-sm text-body-sm text-on-surface-variant">(לא חובה)</span></label>
+<input class="w-full h-12 px-3 rounded border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="brand" placeholder="למשל: Sony" type="text"/>
 </div>
-</div>
-<!-- 3. Color Palette Selector -->
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">palette</span>
-<span>צבע דומיננטי</span>
-</span>
-<span class="font-label-md text-label-md text-secondary font-medium" id="selected-color-label">טרם נבחר</span>
-</label>
-<div class="bg-surface-container-lowest p-space-sm rounded-md shadow-xs flex items-center justify-between px-space-md">
-<!-- Black -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-neutral-900 shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'שחור', 'bg-neutral-900')" title="שחור" aria-label="שחור" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-white text-[18px] hidden check-icon">check</span>
-</button>
-<!-- White -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-white border border-outline-variant shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'לבן', 'bg-white')" title="לבן" aria-label="לבן" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-neutral-800 text-[18px] hidden check-icon">check</span>
-</button>
-<!-- Blue -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-blue-600 shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'כחול', 'bg-blue-600')" title="כחול" aria-label="כחול" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-white text-[18px] hidden check-icon">check</span>
-</button>
-<!-- Red -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-red-500 shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'אדום', 'bg-red-500')" title="אדום" aria-label="אדום" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-white text-[18px] hidden check-icon">check</span>
-</button>
-<!-- Silver/Gray -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-slate-400 shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'כסף / אפור', 'bg-slate-400')" title="כסף / אפור" aria-label="כסף / אפור" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-white text-[18px] hidden check-icon">check</span>
-</button>
-<!-- Other/Multicolor -->
-<button class="color-btn relative w-11 h-11 rounded-full bg-gradient-to-tr from-amber-400 via-rose-400 to-indigo-500 shadow-sm flex items-center justify-center transition-transform hover:scale-110" onclick="selectColor(this, 'אחר / שילוב', 'bg-gradient-to-tr from-amber-400 via-rose-400 to-indigo-500')" title="אחר" aria-label="אחר" aria-pressed="false" type="button">
-<span class="material-symbols-outlined text-white text-[18px] hidden check-icon">check</span>
-</button>
+<label class="font-label-lg text-label-lg" for="description">תיאור <span class="text-error" id="desc-required">*</span><span class="hidden font-body-sm text-body-sm text-on-surface-variant" id="desc-optional">(מומלץ)</span></label>
+<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="description" placeholder="גודל, דגם, מצב. בלי פרטים אישיים ובלי סימנים ייחודיים (אותם שומרים לשלב האימות)." rows="3"></textarea>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="description"></p>
 </div>
-</div>
-<!-- 4. Description & Identifiers -->
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="item-desc">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">description</span>
-<span>תיאור החפץ</span>
-</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">מותג, דגם, גודל, מצב</span>
-</label>
-<textarea class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface placeholder:text-outline rounded p-space-sm font-body-md text-body-md shadow-xs focus:outline-none focus:bg-surface-container-low transition-colors resize-none" id="item-desc" placeholder="תארו את החפץ: מותג, דגם, גודל ומצב. סימנים ייחודיים שמרו לשלב האימות, ואל תכתבו כאן פרטים אישיים." rows="3"></textarea>
+<label class="font-label-lg text-label-lg" for="buildingId" id="where-label">איפה זה אבד, בערך? <span class="text-error">*</span></label>
+<select class="w-full h-12 px-3 rounded border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="buildingId"><option value="">בחרו בניין</option></select>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="buildingId"></p>
+<label class="sr-only" for="locationDetail">קומה, חדר או מקום מדויק</label>
+<input class="w-full h-12 px-3 rounded border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="locationDetail" placeholder="קומה, חדר או מקום מדויק (לא חובה)" type="text"/>
 </div>
-<!-- 5. Location -->
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="campus-building">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">pin_drop</span>
-<span id="location-label-text">מיקום משוער שבו אבד</span>
-</span>
-</label>
-<div class="grid grid-cols-1 gap-2">
-<div class="relative">
-<select class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface rounded py-3 pr-10 pl-3 font-body-md text-body-md shadow-xs appearance-none focus:outline-none focus:bg-surface-container-low" id="campus-building">
-<option value="">בחרו בניין בקמפוס</option>
-</select>
-<span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-3.5 pointer-events-none">domain</span>
-<span class="material-symbols-outlined text-outline text-[20px] absolute left-3 top-3.5 pointer-events-none">arrow_drop_down</span>
+<label class="font-label-lg text-label-lg" for="date" id="date-label">מתי זה אבד? <span class="text-error">*</span></label>
+<input class="w-full h-12 px-3 rounded border border-input-border focus:border-primary-container bg-surface-container-lowest font-body-md text-body-md focus:outline-none" id="date" type="date"/>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="date"></p>
 </div>
-<div class="relative">
-<input class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface placeholder:text-outline rounded py-3 pr-10 pl-3 font-body-md text-body-md shadow-xs focus:outline-none focus:bg-surface-container-low transition-colors" id="location-detail" aria-label="קומה, חדר או מיקום מדויק" placeholder="מיקום ספציפי (למשל: קומה 2, ליד עמדת ההדפסה)" type="text"/>
-<span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-3.5 pointer-events-none">near_me</span>
-</div>
-</div>
-</div>
-<!-- 6. Date & Time -->
+
 <div class="flex flex-col gap-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center justify-between" for="item-date">
-<span class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">calendar_today</span>
-<span>תאריך ושעה מוערכת</span>
-</span>
+<span class="font-label-lg text-label-lg" id="photo-title">תמונה <span class="font-body-sm text-body-sm text-on-surface-variant" id="photo-note">(לא חובה)</span></span>
+<input accept="image/*" class="sr-only" id="photo" type="file"/>
+<label class="min-h-[88px] rounded-md border border-dashed border-outline-variant bg-surface-container-lowest flex flex-col items-center justify-center gap-1 cursor-pointer hover:bg-surface-container-low focus-within:ring-2 focus-within:ring-primary-container" for="photo" id="photo-zone">
+<span aria-hidden="true" class="material-symbols-outlined text-primary text-[28px]">add_a_photo</span>
+<span class="font-label-md text-label-md text-primary">צילום או בחירת תמונה</span>
 </label>
-<div class="grid grid-cols-2 gap-2">
-<div class="relative">
-<input class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface rounded py-2.5 pr-9 pl-2 font-body-md text-body-md shadow-xs focus:outline-none" id="item-date" type="date"/>
-<span class="material-symbols-outlined text-outline text-[18px] absolute right-2.5 top-3 pointer-events-none">event</span>
+<div class="hidden items-center gap-space-md rounded-md border border-hairline bg-surface-container-lowest p-space-sm" id="photo-preview">
+<img alt="התמונה שנבחרה" class="w-16 h-16 rounded object-cover" id="photo-img" src="data:,"/>
+<span class="flex-1 font-body-sm text-body-sm text-on-surface-variant">התמונה תצורף לדיווח</span>
+<button aria-label="הסרת התמונה" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error" id="photo-remove" type="button"><span aria-hidden="true" class="material-symbols-outlined">close</span></button>
 </div>
-<div class="relative">
-<input class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface rounded py-2.5 pr-9 pl-2 font-body-md text-body-md shadow-xs focus:outline-none" id="item-time" aria-label="שעה משוערת" type="time" value="14:00"/>
-<span class="material-symbols-outlined text-outline text-[18px] absolute right-2.5 top-3 pointer-events-none">schedule</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">info</span><span>אל תצלמו פרטים אישיים, כמו כרטיס סטודנט, שם או מספר טלפון.</span></p>
+<p class="hidden font-body-sm text-body-sm text-error" id="photo-error"></p>
 </div>
+
+<div class="flex flex-col gap-space-xs rounded-md bg-surface-container-low p-space-md" id="secret-box">
+<label class="font-label-lg text-label-lg flex items-center gap-1" for="secretMarks"><span aria-hidden="true" class="material-symbols-outlined text-[18px] text-primary">lock</span>סימן מזהה סודי <span class="font-body-sm text-body-sm text-on-surface-variant">(לא חובה)</span></label>
+<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="secretMarks" placeholder="למשל: מדבקה קטנה על הקשת, שריטה בצד שמאל" rows="2"></textarea>
+<p class="font-body-sm text-body-sm text-on-surface-variant" id="secret-help">לא מוצג לאף אחד. נשתמש בו כדי למלא בשבילכם את בקשת האימות כשתימצא התאמה.</p>
 </div>
-</div>
-<!-- 7. Photo Upload Area (Optional) -->
-<div class="flex flex-col gap-space-xs">
-<div class="flex items-center justify-between">
-<label class="font-label-lg text-label-lg text-on-surface flex items-center gap-1">
-<span class="material-symbols-outlined text-[18px] text-primary">add_a_photo</span>
-<span>העלאת תמונה (אופציונלי)</span>
-</label>
-<span class="font-body-sm text-body-sm text-secondary">עוזרת לבעלים לזהות את החפץ</span>
-</div>
-<div class="bg-surface-container-lowest rounded-md p-space-md flex flex-col items-center justify-center text-center cursor-pointer hover:bg-surface-container-low transition-colors shadow-xs" id="upload-zone" role="button" tabindex="0" aria-label="צילום או בחירת תמונה" onclick="simulateImageSelect()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();simulateImageSelect();}">
-<div class="flex flex-col items-center" id="upload-idle">
-<div class="w-12 h-12 rounded-full bg-primary-fixed text-primary flex items-center justify-center mb-space-xs shadow-xs">
-<span class="material-symbols-outlined text-[24px]">photo_camera</span>
-</div>
-<span class="font-label-md text-label-md text-primary font-semibold">צילום או בחירת תמונה</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">JPG, PNG עד 10MB</span>
-</div>
-<div class="hidden flex-row items-center gap-space-md w-full" id="upload-preview">
-<img alt="תצוגה מקדימה של התמונה" class="w-16 h-16 rounded object-cover shadow-sm shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdwE1t7WdjHm55ElgeroA2jLw6d1jIPSldvLolvCipFx1EhuoEfNPmB7PbojuOYMt8PxuDgokOef2eUC07Odi6h8VvvaswtivQ6M6Hgq4-hOq4E3VBv-dUm7R5C1ZCjMFGse2UN8zr_ZvoQpGTwnefPS9Fq7mEZUPoH5yINMsihvH7JGx8HS5N2GyYZ6j1wqQZYdLNb2D46kHCpDoIHlgu4cj0YAm1pqETLoJXMwQ"/>
-<div class="flex-1 text-right min-w-0">
-<div class="font-label-md text-label-md text-on-surface truncate">photo.jpg</div>
-<div class="font-body-sm text-body-sm text-secondary">התמונה צורפה</div>
-</div>
-<button aria-label="הסרת התמונה" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-error" onclick="event.stopPropagation(); removePhoto();" type="button">
-<span class="material-symbols-outlined text-[20px]">close</span>
-</button>
-</div>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">info</span>
-<span>אל תצלמו פרטים אישיים, כמו כרטיס סטודנט, שם או מספר טלפון.</span>
-</p>
-</div>
-<!-- Security & Privacy Guard Badge -->
-<div class="bg-surface-container-low rounded-md p-space-md flex items-start gap-space-sm shadow-xs">
-<div class="w-9 h-9 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[20px]">verified_user</span>
-</div>
-<div class="flex-1 min-w-0">
-<span class="font-label-md text-label-md text-on-surface font-semibold block">שמירה על פרטיות</span>
-<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
-          פרטי הקשר שלכם לא מוצגים בדיווח. מי שטוען לבעלות מוסר פרטים מזהים שלא פורסמו, ורק אחרי בדיקה שלהם מתאמים החזרה.
-        </p>
-</div>
-</div>
-<!-- Submit Primary Button -->
-<div class="pt-space-xs">
-<button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg py-3.5 px-space-lg rounded-md shadow-md flex items-center justify-center gap-space-sm transition-all active:scale-[0.99]" id="submit-btn" type="submit">
-<span class="material-symbols-outlined text-[22px]">rocket_launch</span>
-<span>פרסום הדיווח ובדיקת התאמות</span>
-</button>
-</div>
+
+<button class="w-full min-h-[52px] rounded-md bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-sm" id="submit-btn" type="submit">פרסום הדיווח ובדיקת התאמות</button>
 </form>
-<!-- Community Activity Preview -->
-<section class="px-margin-mobile pt-space-lg">
-<div class="flex items-center justify-between mb-space-sm">
-<span class="font-label-lg text-label-lg text-on-surface">פריטים שנמצאו לאחרונה בקמפוס</span>
-<a class="inline-flex items-center min-h-[44px] font-label-md text-label-md text-primary hover:underline" data-path="search-browse" href="#">לכל הדיווחים</a>
-</div>
-<div class="grid grid-cols-2 gap-space-sm">
-<div class="bg-surface-container-lowest border border-hairline rounded-md p-space-sm shadow-xs flex flex-col gap-1.5">
-<img alt="אוזניות שחורות מעל האוזן" class="w-full h-24 rounded object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpOEnbSKx59wBpVtDjdEl3xCMTgmaz3__kW-PFAn_Z8AJ-gqZ9fFRHb7BVRt4wD5NOHMVzN9aJFW_UXhmmania-QPDEdqZmPq--WRF8vi0p7WfRlA6w5va21rMX3r_-dGDCdE299sFM5YeU0bxgvWXkDTF1_uN3Mx8HA_SNByg4MjjSPAC0KmtQg6baucGjmqsqYtIiwKsYegT4edKKJhYY35oZDjJnRhL58FMgp0"/>
-<div class="font-label-md text-label-md text-on-surface truncate">אוזניות שחורות מעל האוזן</div>
-<div class="flex items-center justify-between text-on-surface-variant">
-<span class="font-body-sm text-body-sm">ספרייה מרכזית</span>
-<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span>
-</div>
-</div>
-<div class="bg-surface-container-lowest border border-hairline rounded-md p-space-sm shadow-xs flex flex-col gap-1.5">
-<img alt="ארנק עור שחור" class="w-full h-24 rounded object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUhFsobpJ5drqER-W3h6zNPIBEHbRf1oY9ripx1u44t-XBH9pQfsiwmPKc0FpHXTgjteh2iQQwxGlLu0CUE-0wDGOD1AcYj-i3upujVlxqISVsHrWLb7bZPBS5bwmJVnP9tp9KGFmtsrYIUF0dzPVvRzKvCjbJZ-_uBPpUlsjhlCOWDW2SStOwf42-EM0QC3WmXcj057iRw6LP-VjJM7WsLkH7YrxHFERB9OFwoOw"/>
-<div class="font-label-md text-label-md text-on-surface truncate">ארנק עור שחור</div>
-<div class="flex items-center justify-between text-on-surface-variant">
-<span class="font-body-sm text-body-sm">ספרייה מרכזית</span>
-<span class="w-2 h-2 rounded-full bg-secondary-fixed-dim"></span>
-</div>
-</div>
-</div>
-</section>
-<!-- Floating Match Drawer / AI Simulation Modal (Overlay) -->
-<div class="fixed inset-0 z-50 bg-inverse-surface/60 backdrop-blur-sm hidden items-end sm:items-center justify-center p-0 sm:p-4" id="ai-modal" role="dialog" aria-modal="true" aria-label="בדיקת התאמות">
-<div class="bg-surface-container-lowest w-full max-w-md rounded-t-lg sm:rounded-lg p-space-lg shadow-xl flex flex-col gap-space-md animate-in slide-in-from-bottom duration-300">
-<!-- Progress / Pulse state -->
-<div class="flex flex-col items-center text-center py-space-md" id="modal-scanning-state">
-<div class="relative w-16 h-16 flex items-center justify-center mb-space-sm">
-<span class="absolute inset-0 rounded-full bg-primary-fixed animate-ping opacity-60"></span>
-<div class="w-14 h-14 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-md">
-<span class="material-symbols-outlined text-[28px] animate-spin">sync</span>
-</div>
-</div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface">מנוע ההתאמות פועל...</h3>
-<p class="font-body-md text-body-md text-on-surface-variant mt-1">
-          המערכת משווה את הדיווח לדיווחי המציאה בקמפוס לפי קטגוריה, צבע, מיקום ותאריך.
-        </p>
-<!-- Dynamic scan indicator -->
-<div class="w-full bg-surface-container rounded-full h-2.5 mt-space-md overflow-hidden">
-<div class="bg-secondary h-full rounded-full transition-all duration-700 w-1/4" id="progress-bar"></div>
-</div>
-</div>
-<!-- Match Found Result State (Revealed via JS) -->
-<div class="hidden flex-col gap-space-md" id="modal-success-state">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-xs">
-<span class="material-symbols-outlined text-secondary text-[24px]">check_circle</span>
-<span class="font-headline-sm text-headline-sm text-on-surface">נמצאה התאמה אפשרית</span>
-</div>
-<span class="bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full font-label-sm text-label-sm">90% התאמה</span>
-</div>
-<div class="bg-surface-container rounded-md p-space-sm flex gap-space-sm items-center">
-<img alt="ארנק עור שחור" class="w-16 h-16 rounded object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAUhFsobpJ5drqER-W3h6zNPIBEHbRf1oY9ripx1u44t-XBH9pQfsiwmPKc0FpHXTgjteh2iQQwxGlLu0CUE-0wDGOD1AcYj-i3upujVlxqISVsHrWLb7bZPBS5bwmJVnP9tp9KGFmtsrYIUF0dzPVvRzKvCjbJZ-_uBPpUlsjhlCOWDW2SStOwf42-EM0QC3WmXcj057iRw6LP-VjJM7WsLkH7YrxHFERB9OFwoOw"/>
-<div class="flex-1 min-w-0">
-<h4 class="font-label-lg text-label-lg text-on-surface truncate">ארנק עור שחור</h4>
-<p class="font-body-sm text-body-sm text-on-surface-variant truncate">הופקד בעמדת הביטחון בספרייה</p>
-<span class="font-label-sm text-label-sm text-secondary">נמצא בספרייה המרכזית, קומת הכניסה</span>
-</div>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-          זו התאמה אפשרית בלבד. כדי להמשיך, מסרו פרטים מזהים שלא מופיעים בדיווח, והמוצא יבדוק אותם.
-        </p>
-<div class="flex flex-col gap-2 pt-space-xs">
-<button class="w-full bg-secondary hover:bg-secondary/90 text-on-secondary py-3 rounded-md font-label-lg text-label-lg shadow-sm flex items-center justify-center gap-space-xs" onclick="location.href='match-comparison.html'">
-<span class="material-symbols-outlined text-[20px]">verified_user</span>
-<span>צפייה בהתאמה ואימות בעלות</span>
-</button>
-<button class="w-full bg-surface-container-high text-on-surface-variant py-2.5 rounded-md font-label-md text-label-md hover:bg-surface-container-highest min-h-[44px]" onclick="closeModal()">
-            חזרה לטופס
-          </button>
-</div>
-</div>
-</div>
-</div>
-</div>
+
+<section class="hidden flex-col gap-space-md" id="result" tabindex="-1"></section>
+</main>
 <script>
-  let currentMode = 'lost';
-  let hasImage = false;
+(function () {
+  const { store, render: R, catalog, agent } = FindIt;
+  if (!store.auth.currentUser()) return;
+  const $ = (id) => document.getElementById(id);
+  const today = new Date().toISOString().slice(0, 10);
+  let mode = 'lost', photo = null;
 
-  function switchMode(mode) {
-    currentMode = mode;
-    const tabLost = document.getElementById('tab-lost');
-    const tabFound = document.getElementById('tab-found');
-    const locLabel = document.getElementById('location-label-text');
-    const submitBtn = document.getElementById('submit-btn');
+  // Category and color pickers: native radios, styled labels
+  $('category-group').innerHTML = catalog.categories.map(c =>
+    '<label class="cursor-pointer"><input class="sr-only peer" name="category" type="radio" value="' + c.id + '"/>'
+    + '<span class="min-h-[72px] p-1.5 rounded-md border border-hairline bg-surface-container-lowest flex flex-col items-center justify-center gap-1 text-center peer-checked:bg-primary peer-checked:text-on-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container">'
+    + '<span aria-hidden="true" class="material-symbols-outlined text-[22px]">' + c.icon + '</span><span class="font-label-sm text-label-sm leading-tight">' + R.esc(c.label) + '</span></span></label>').join('');
+  $('color-group').innerHTML = catalog.colors.map(c =>
+    '<label class="cursor-pointer"><input class="sr-only peer" name="color" type="radio" value="' + c.id + '"/>'
+    + '<span class="min-h-[44px] px-3 rounded-full border border-hairline bg-surface-container-lowest inline-flex items-center gap-1.5 font-label-md text-label-md peer-checked:ring-2 peer-checked:ring-primary-container peer-checked:border-primary-container peer-checked:bg-primary-fixed peer-focus-visible:ring-2 peer-focus-visible:ring-primary-container">'
+    + (c.swatch ? '<span aria-hidden="true" class="w-4 h-4 rounded-full border border-outline-variant" style="background:' + c.swatch + '"></span>' : '<span aria-hidden="true" class="material-symbols-outlined text-[16px]">palette</span>')
+    + R.esc(c.label) + '</span></label>').join('');
+  catalog.buildings.forEach(b => $('buildingId').add(new Option(b.pilot ? b.label + ' (פיילוט)' : b.label, b.id)));
+  $('date').max = today; $('date').value = today;
 
-    if (mode === 'lost') {
-      tabLost.className = "flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs bg-primary text-on-primary shadow-md";
-      tabFound.className = "flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs text-on-surface-variant hover:text-on-surface";
-      locLabel.innerText = "מיקום משוער שבו אבד";
-      submitBtn.innerHTML = `<span class="material-symbols-outlined text-[22px]">rocket_launch</span><span>פרסום הדיווח ובדיקת התאמות</span>`;
-    } else {
-      tabFound.className = "flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs bg-secondary text-on-secondary shadow-md";
-      tabLost.className = "flex-1 py-2.5 px-space-md rounded-full font-label-lg text-label-lg transition-all duration-300 flex items-center justify-center gap-space-xs text-on-surface-variant hover:text-on-surface";
-      locLabel.innerText = "היכן מצאתם את החפץ?";
-      submitBtn.innerHTML = `<span class="material-symbols-outlined text-[22px]">thumb_up</span><span>פרסום דיווח המציאה</span>`;
-    }
-  }
-
-  function selectCategory(el, catKey) {
-    document.querySelectorAll('.cat-pill').forEach(btn => {
-      btn.classList.remove('bg-primary', 'text-on-primary', 'shadow-md');
-      btn.classList.add('bg-surface-container-lowest', 'text-on-surface');
-      btn.setAttribute('aria-pressed', 'false');
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      const on = b.dataset.mode === m;
+      b.setAttribute('aria-pressed', on);
+      b.className = 'mode-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg flex items-center justify-center gap-1 '
+        + (on ? (m === 'lost' ? 'bg-primary text-on-primary shadow-sm' : 'bg-secondary text-on-secondary shadow-sm') : 'text-on-surface-variant');
     });
-    el.setAttribute('aria-pressed', 'true');
-    el.classList.remove('bg-surface-container-lowest', 'text-on-surface');
-    el.classList.add('bg-primary', 'text-on-primary', 'shadow-md');
+    const lost = m === 'lost';
+    $('where-label').firstChild.textContent = lost ? 'איפה זה אבד, בערך? ' : 'איפה מצאתם את החפץ? ';
+    $('date-label').firstChild.textContent = lost ? 'מתי זה אבד? ' : 'מתי מצאתם את החפץ? ';
+    $('desc-required').classList.toggle('hidden', !lost);
+    $('desc-optional').classList.toggle('hidden', lost);
+    $('photo-note').textContent = lost ? '(לא חובה)' : '(מומלץ)';
+    $('secret-help').textContent = lost
+      ? 'לא מוצג לאף אחד. נשתמש בו כדי למלא בשבילכם את בקשת האימות כשתימצא התאמה.'
+      : 'לא מוצג לאף אחד. עוזר לכם לבדוק את הפרטים שימסור מי שטוען שהחפץ שלו.';
+  }
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  function setRadio(name, value) {
+    const el = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) el.checked = true;
   }
 
-  function selectColor(el, name, bgClass) {
-    document.querySelectorAll('.color-btn').forEach(btn => {
-      btn.querySelector('.check-icon').classList.add('hidden');
-      btn.classList.remove('ring-4', 'ring-primary-fixed');
-      btn.setAttribute('aria-pressed', 'false');
-    });
-    el.querySelector('.check-icon').classList.remove('hidden');
-    el.classList.add('ring-4', 'ring-primary-fixed');
-    el.setAttribute('aria-pressed', 'true');
-    document.getElementById('selected-color-label').innerText = name;
+  // Agent: fill what it understood, ask about the rest
+  function applyAgent(text) {
+    const res = agent.parse(text);
+    const f = res.fields;
+    if (f.type) setMode(f.type);
+    if (f.category) setRadio('category', f.category);
+    if (f.color) setRadio('color', f.color);
+    if (f.title) $('title').value = f.title;
+    if (f.buildingId) $('buildingId').value = f.buildingId;
+    if (f.locationDetail) $('locationDetail').value = f.locationDetail;
+    if (f.date && f.date <= today) $('date').value = f.date;
+    if (!$('description').value) $('description').value = text;
+    const filled = res.found.filter(k => k !== 'type').length;
+    $('agent-result').innerHTML = '<div class="rounded bg-surface-container-lowest p-space-sm flex flex-col gap-1">'
+      + '<p class="font-label-md text-label-md text-secondary">מילאתי ' + filled + ' שדות. בדקו שהכול נכון.</p>'
+      + (res.questions.length ? '<ul class="list-disc pr-5 font-body-sm text-body-sm text-on-surface-variant">' + res.questions.map(q => '<li>' + R.esc(q) + '</li>').join('') + '</ul>' : '')
+      + '</div>';
   }
-
-  function autofillWithAI(text) {
-    const inputName = document.getElementById('item-name');
-    const inputDesc = document.getElementById('item-desc');
-    const building = document.getElementById('campus-building');
-    const locDetail = document.getElementById('location-detail');
-
-    // Simulate smart parsing
-    inputName.value = "ארנק עור שחור";
-    inputDesc.value = "ארנק עור שחור מתקפל, עם תפרים כפולים";
-    building.value = "library";
-    locDetail.value = "בסמוך לשולחנות הקריאה בקומת הכניסה";
-
-    // Set Category to Wallet (3rd pill)
-    const pills = document.querySelectorAll('.cat-pill');
-    if (pills[2]) selectCategory(pills[2], 'wallets');
-
-    // Set Color to Black (1st color)
-    const colorBtns = document.querySelectorAll('.color-btn');
-    if (colorBtns[0]) selectColor(colorBtns[0], 'שחור', 'bg-neutral-900');
-
-    // Quick subtle highlight
-    inputName.classList.add('bg-secondary-fixed/30');
-    setTimeout(() => inputName.classList.remove('bg-secondary-fixed/30'), 900);
-  }
-
-  function toggleVoiceSim() {
-    const voiceBtn = document.getElementById('voice-btn');
-    voiceBtn.classList.toggle('animate-pulse');
-    voiceBtn.classList.toggle('bg-error');
-    voiceBtn.classList.toggle('text-on-error');
-
-    setTimeout(() => {
-      voiceBtn.classList.remove('animate-pulse', 'bg-error', 'text-on-error');
-      autofillWithAI("הקלטה הושלמה");
-    }, 1500);
-  }
-
-  function simulateImageSelect() {
-    document.getElementById('upload-idle').classList.add('hidden');
-    document.getElementById('upload-preview').classList.remove('hidden');
-    document.getElementById('upload-preview').classList.add('flex');
-    hasImage = true;
-  }
-
-  function removePhoto() {
-    document.getElementById('upload-preview').classList.add('hidden');
-    document.getElementById('upload-preview').classList.remove('flex');
-    document.getElementById('upload-idle').classList.remove('hidden');
-    hasImage = false;
-  }
-
-  function triggerSubmitSequence() {
-    const modal = document.getElementById('ai-modal');
-    const scanning = document.getElementById('modal-scanning-state');
-    const success = document.getElementById('modal-success-state');
-    const bar = document.getElementById('progress-bar');
-
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    scanning.classList.remove('hidden');
-    success.classList.add('hidden');
-    bar.style.width = '20%';
-
-    setTimeout(() => { bar.style.width = '65%'; }, 600);
-    setTimeout(() => { bar.style.width = '100%'; }, 1200);
-
-    setTimeout(() => {
-      scanning.classList.add('hidden');
-      success.classList.remove('hidden');
-      success.classList.add('flex');
-    }, 1600);
-  }
-
-  function closeModal() {
-    const modal = document.getElementById('ai-modal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  // Pre-select defaults
-  window.addEventListener('DOMContentLoaded', () => {
-    const today = new Date().toISOString().split('T')[0];
-    const dateInput = document.getElementById('item-date');
-    if (dateInput) dateInput.value = today;
-    // Buildings come from js/data/catalog.js (one list for the whole app)
-    const select = document.getElementById('campus-building');
-    FindIt.catalog.buildings.forEach(b => select.add(new Option(b.pilot ? b.label + ' (פיילוט)' : b.label, b.id)));
-    // report-lost / report-found arrive as ?mode=lost|found
-    const mode = FindIt.param('mode');
-    if (mode === 'lost' || mode === 'found') switchMode(mode);
+  $('agent-btn').addEventListener('click', () => {
+    const t = $('agent-text').value.trim();
+    if (!t) { $('agent-text').focus(); FindIt.toast('כתבו משפט קצר על החפץ.'); return; }
+    applyAgent(t);
   });
-</script></main></body></html>
+
+  // Photo: downscale in the browser (max 800px JPEG) so it fits in localStorage
+  function loadPhoto(file) {
+    $('photo-error').classList.add('hidden');
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { $('photo-error').textContent = 'אפשר לצרף רק קובץ תמונה.'; $('photo-error').classList.remove('hidden'); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, 800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      photo = c.toDataURL('image/jpeg', 0.7);
+      $('photo-img').src = photo;
+      $('photo-zone').classList.add('hidden');
+      $('photo-preview').classList.remove('hidden'); $('photo-preview').classList.add('flex');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); $('photo-error').textContent = 'לא הצלחנו לקרוא את התמונה.'; $('photo-error').classList.remove('hidden'); };
+    img.src = url;
+  }
+  $('photo').addEventListener('change', (e) => loadPhoto(e.target.files[0]));
+  $('photo-remove').addEventListener('click', () => {
+    photo = null; $('photo').value = '';
+    $('photo-preview').classList.add('hidden'); $('photo-preview').classList.remove('flex');
+    $('photo-zone').classList.remove('hidden');
+  });
+
+  function showErrors(errors) {
+    document.querySelectorAll('[data-error-for]').forEach(p => {
+      const key = p.dataset.errorFor, msg = errors[key] || '';
+      p.textContent = msg; p.classList.toggle('hidden', !msg); p.id = 'err-' + key;
+      const input = $(key);
+      if (input) { input.setAttribute('aria-invalid', msg ? 'true' : 'false'); if (msg) input.setAttribute('aria-describedby', p.id); else input.removeAttribute('aria-describedby'); }
+    });
+    const n = Object.keys(errors).length;
+    $('form-error').textContent = errors.form || (n ? 'יש ' + n + ' שדות שצריך להשלים.' : '');
+    $('form-error').classList.toggle('hidden', !n);
+    if (n) $('form-error').focus();
+  }
+
+  $('report-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = (n) => { const el = document.querySelector('input[name="' + n + '"]:checked'); return el ? el.value : ''; };
+    const res = store.reports.create({
+      type: mode, category: val('category'), color: val('color'), title: $('title').value, brand: $('brand').value,
+      description: $('description').value, buildingId: $('buildingId').value, locationDetail: $('locationDetail').value,
+      date: $('date').value, photo: photo, secretMarks: $('secretMarks').value
+    });
+    if (!res.ok) { showErrors(res.errors); return; }
+    showResult(res);
+  });
+
+  function showResult(res) {
+    const r = res.report;
+    const list = res.matches.map(m => {
+      const full = store.matches.get(m.id);
+      const other = r.type === 'lost' ? full.found : full.lost;
+      return '<a class="flex items-center gap-space-sm rounded-md border border-hairline bg-surface-container-lowest p-space-sm hover:shadow-hover" href="match-comparison.html?id=' + encodeURIComponent(m.id) + '">'
+        + R.thumb(other, 'w-14 h-14') + '<span class="flex-1 min-w-0"><span class="block font-label-lg text-label-lg truncate">' + R.esc(other.title) + '</span><span class="block font-body-sm text-body-sm text-on-surface-variant truncate">' + R.esc(R.place(other)) + '</span></span>'
+        + '<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md shrink-0">' + m.score + '%</span></a>';
+    }).join('');
+    $('report-form').classList.add('hidden');
+    document.querySelector('[role="group"]').classList.add('hidden');
+    document.querySelector('[aria-labelledby="agent-title"]').classList.add('hidden');
+    const el = $('result');
+    el.innerHTML = '<div class="rounded-md bg-emerald-100 text-emerald-700 p-space-md flex items-start gap-space-sm"><span aria-hidden="true" class="material-symbols-outlined">check_circle</span><div><h2 class="font-headline-sm text-headline-sm">הדיווח פורסם</h2><p class="font-body-sm text-body-sm">"' + R.esc(r.title) + '" נוסף למאגר. פרטי הקשר שלכם והסימן הסודי לא מוצגים לאף אחד.</p></div></div>'
+      + (res.matches.length
+        ? '<h2 class="font-headline-sm text-headline-sm">נמצאו ' + res.matches.length + ' התאמות אפשריות</h2><p class="font-body-sm text-body-sm text-on-surface-variant">זו הצעה בלבד. הבעלות נקבעת רק אחרי בדיקת פרטים מזהים.</p><div class="flex flex-col gap-space-xs">' + list + '</div>'
+        : '<div class="rounded-md bg-surface-container-low p-space-md"><p class="font-label-lg text-label-lg">עוד אין התאמה</p><p class="font-body-sm text-body-sm text-on-surface-variant">כשיתפרסם דיווח מתאים, תקבלו התראה במסך ההתאמות.</p></div>')
+      + '<div class="flex flex-wrap gap-space-xs"><a class="' + R.BTN.primary + '" href="my-reports.html">לדיווחים שלי</a><a class="' + R.BTN.quiet + '" href="report-item.html">דיווח נוסף</a></div>';
+    el.classList.remove('hidden'); el.classList.add('flex'); el.focus();
+    FindIt.refreshBadges();
+  }
+
+  // Prefill from the URL: ?mode=lost|found&category=&color=&building=&text=
+  const p = new URLSearchParams(location.search);
+  setMode(p.get('mode') === 'found' ? 'found' : 'lost');
+  if (p.get('category')) setRadio('category', p.get('category'));
+  if (p.get('color')) setRadio('color', p.get('color'));
+  if (p.get('building')) $('buildingId').value = p.get('building');
+  if (p.get('text')) { $('agent-text').value = p.get('text'); applyAgent(p.get('text')); }
+})();
+</script>
+</body></html>

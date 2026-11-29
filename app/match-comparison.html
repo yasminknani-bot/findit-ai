@@ -1,300 +1,134 @@
 <!DOCTYPE html>
-
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/store.js"></script><script src="assets/ui.js"></script>
-  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()"><span class="material-symbols-outlined text-[24px]">arrow_forward</span></button><span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">travel_explore</span></span><h1 class="font-headline-sm text-headline-sm text-on-surface">השוואת התאמה</h1></div><div class="flex items-center gap-space-xs"><button aria-label="פעולות נוספות" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><a aria-label="פרופיל והגדרות" class="w-11 h-11 flex items-center justify-center rounded-full hover:opacity-85 transition-opacity" data-path="profile-settings" href="#"><span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center" data-avatar></span></a></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
-<!-- Top Banner: AI Match Insight -->
-<section class="p-gutter-mobile">
-<div class="relative overflow-hidden rounded-md bg-surface-container p-space-md shadow-sm">
-<div class="flex items-start gap-space-sm">
-<div class="w-10 h-10 rounded-full bg-secondary/10 flex items-center justify-center text-secondary shrink-0">
-<span class="material-symbols-outlined text-[24px]">auto_awesome</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-sm text-label-sm text-secondary font-semibold">התאמה אפשרית</span>
-<h2 class="font-headline-sm text-headline-sm text-on-surface">השוואה בין הדיווחים</h2>
-</div>
-</div>
-<!-- Caution Pill Banner -->
-<div class="mt-space-sm flex items-center gap-space-xs bg-surface-container-high text-on-surface-variant p-space-sm rounded">
-<span class="material-symbols-outlined text-[18px] text-tertiary shrink-0">info</span>
-<p class="font-body-sm text-body-sm leading-snug">
-          המערכת מציעה התאמה אפשרית בלבד ואינה קובעת שמדובר באותו חפץ. ההחלטה מתקבלת אחרי בדיקת הפרטים המזהים.
-        </p>
-</div>
-</div>
-</section>
-<!-- Overall Match Metric Bento Card -->
-<section class="px-gutter-mobile">
-<div class="bg-surface-container-lowest rounded-md p-space-md shadow-md flex flex-col gap-space-md">
-<div class="flex items-center justify-between">
-<div class="flex items-center gap-space-xs">
-<span class="w-3 h-3 rounded-full bg-secondary animate-pulse"></span>
-<span class="font-headline-sm text-headline-sm text-on-surface">התאמה אפשרית</span>
-</div>
-<div class="bg-secondary-container text-on-secondary-container px-space-sm py-0.5 rounded-full font-label-lg text-label-lg flex items-center gap-1">
-<span class="material-symbols-outlined text-[16px]">verified</span>
-          88% התאמה
-        </div>
-</div>
-<!-- Linear Comparison Sub-bars -->
-<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
-<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-1">
-<div class="flex justify-between items-center text-on-surface-variant font-label-md text-label-md">
-<span>קטגוריה</span>
-<span class="font-semibold text-secondary">100%</span>
-</div>
-<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 100%;"></div>
-</div>
-</div>
-<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-1">
-<div class="flex justify-between items-center text-on-surface-variant font-label-md text-label-md">
-<span>צבע</span>
-<span class="font-semibold text-secondary">100%</span>
-</div>
-<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 100%;"></div>
-</div>
-</div>
-<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-1">
-<div class="flex justify-between items-center text-on-surface-variant font-label-md text-label-md">
-<span>מיקום</span>
-<span class="font-semibold text-secondary">75%</span>
-</div>
-<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 75%;"></div>
-</div>
-</div>
-<div class="bg-surface-container-low p-space-sm rounded flex flex-col gap-1">
-<div class="flex justify-between items-center text-on-surface-variant font-label-md text-label-md">
-<span>תאריך</span>
-<span class="font-semibold text-secondary">60%</span>
-</div>
-<div class="w-full bg-surface-variant h-1.5 rounded-full overflow-hidden">
-<div class="bg-secondary h-full rounded-full" style="width: 60%;"></div>
-</div>
-</div>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">הציון משקלל קטגוריה, צבע, מיקום ותאריך. תמונות לא נבדקות אוטומטית.</p>
-</div>
-</section>
-<!-- Side-by-Side Comparison -->
-<section class="px-gutter-mobile mt-space-md">
-<div class="flex items-center justify-between mb-space-xs">
-<h3 class="font-headline-sm text-headline-sm text-on-surface">השוואת דיווחים</h3>
-<span class="font-label-md text-label-md text-on-surface-variant">השוואה מקבילה</span>
-</div>
-<div class="grid grid-cols-2 gap-space-xs">
-<!-- Right: User Lost Item -->
-<div class="bg-surface-container-lowest border border-hairline rounded-md p-space-sm shadow-sm flex flex-col justify-between">
-<div>
-<div class="relative w-full h-32 rounded overflow-hidden mb-space-xs bg-surface-container">
-<img alt="אוזניות שחורות מעל האוזן" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0pTd5aMF67sclJP4SDht67gFKMG6qkvacl1IFHh9IQI6oK4Mw170ZYuBUDAh5wlGIWGZTLn_wNRi3ZxM9mdpkm3N-M4U-XMxYy8X_aIgM8Cp5YdnL9wkWbVaHo6IUit6sSAlib6nw-ow0-0uyFIuk3cOgHgVNwU8_3lKdpvCNsQ-lwxtb-8ZGRqeK6Gwc8QH8fn8pA05mc5E2Cdz9wW3xknp7XNtp_4LyrsfSu-E"/>
-<span class="absolute top-2 right-2 bg-error text-on-error font-label-sm text-label-sm px-2 py-0.5 rounded-full shadow-sm">
-              הדיווח שלכם (אבד)
-            </span>
-</div>
-<h4 class="font-label-lg text-label-lg text-on-surface truncate">אוזניות שחורות מעל האוזן</h4>
-<div class="mt-space-xs space-y-1.5 text-on-surface-variant font-body-sm text-body-sm">
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-primary">pin_drop</span>
-<span class="truncate">ספרייה מרכזית, קומה 2</span>
-</div>
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-primary">calendar_today</span>
-<span>יום ראשון</span>
-</div>
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-primary">palette</span>
-<span>גוון שחור</span>
-</div>
-</div>
-</div>
-<div class="mt-space-sm pt-space-xs bg-surface-container-low rounded p-1.5 text-center">
-<span class="font-label-sm text-label-sm text-on-surface-variant">מס' דיווח: #FL-8821</span>
-</div>
-</div>
-<!-- Left: Matched Found Item -->
-<div class="bg-surface-container-lowest border border-hairline rounded-md p-space-sm shadow-sm flex flex-col justify-between">
-<div>
-<div class="relative w-full h-32 rounded overflow-hidden mb-space-xs bg-surface-container">
-<img alt="אוזניות שחורות מעל האוזן" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYtoRV890T2Lq58eLXefmV1zA9L6A2cmQYqfNH71-len2pUY_HrdpzH6oOw8442nSCPyNNojrKut9v7fRRkTeMKoR_PSRBO5Uppc9mmh9TfbS2EnsBWR9IqRtzppnhKzdp1a752Omyak8eT28d031edF7nyowhbyOg08LqEoyFEbbPftIqVxizd7_YIISQcqn8T946i1porlIhat6O_aPbE885CudO7CQvB0Org5c"/>
-<span class="absolute top-2 right-2 bg-secondary text-on-secondary font-label-sm text-label-sm px-2 py-0.5 rounded-full shadow-sm">
-              דיווח תואם (נמצא)
-            </span>
-</div>
-<h4 class="font-label-lg text-label-lg text-on-surface truncate">אוזניות שחורות בקייס</h4>
-<div class="mt-space-xs space-y-1.5 text-on-surface-variant font-body-sm text-body-sm">
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">pin_drop</span>
-<span class="truncate">ספרייה מרכזית, קומת הכניסה</span>
-</div>
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">calendar_today</span>
-<span>יום שלישי</span>
-</div>
-<div class="flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px] text-secondary">palette</span>
-<span>שחור</span>
-</div>
-</div>
-</div>
-<div class="mt-space-sm pt-space-xs bg-secondary-container/40 rounded p-1.5 text-center">
-<span class="font-label-sm text-label-sm text-on-secondary-container font-medium">הופקד בעמדת הביטחון בספרייה</span>
-</div>
-</div>
-</div>
-</section>
-<!-- Interactive Quick Verification Prompt Action -->
-<section class="px-gutter-mobile mt-space-md">
-<button class="w-full bg-primary-container text-on-primary font-label-lg text-label-lg py-3 px-space-md rounded flex items-center justify-center gap-space-xs shadow-md transition-transform active:scale-[0.98]" id="claim-initiate-btn" type="button">
-<span class="material-symbols-outlined text-[20px]">fingerprint</span>
-<span>ייתכן שזה החפץ שלי</span>
-</button>
-</section>
-<!-- Secure Verification Step -->
-<section class="px-gutter-mobile mt-space-md">
-<div class="bg-surface-container-lowest rounded-md p-space-md shadow-sm">
-<div class="flex items-center gap-space-xs mb-space-xs">
-<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
-<span class="material-symbols-outlined text-[18px]">lock_reset</span>
-</div>
-<div>
-<h4 class="font-headline-sm text-headline-sm text-on-surface">אימות בעלות מאובטח</h4>
-<span class="font-label-sm text-label-sm text-on-surface-variant">הפרטים מועברים רק למי שמצא את החפץ</span>
-</div>
-</div>
-<p class="font-body-md text-body-md text-on-surface-variant mb-space-sm">
-        מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. המוצא יבדוק אם הם תואמים:
-      </p>
-<!-- Suggested Tips Carousel -->
-<div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs mb-space-sm text-nowrap">
-<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2.5 py-1 rounded-full flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">label</span>
-          מדבקה או סימון
-        </span>
-<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2.5 py-1 rounded-full flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">brush</span>
-          שריטה או פגם
-        </span>
-<span class="bg-surface-container text-on-surface-variant font-label-md text-label-md px-2.5 py-1 rounded-full flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">bluetooth</span>
-          שם המכשיר בבלוטות'
-        </span>
-</div>
-<!-- Private Note Input -->
-<div class="space-y-space-xs">
-<label class="font-label-lg text-label-lg text-on-surface block" for="secret-details">
-          סימנים מזהים ייחודיים
-        </label>
-<div class="relative">
-<textarea class="border border-input-border focus:border-primary-container w-full bg-surface-container-low text-on-surface font-body-md text-body-md p-space-sm rounded focus:outline-none focus:bg-surface-container-lowest transition-colors resize-none placeholder:text-outline" id="secret-details" placeholder="לדוגמה: מדבקה קטנה בצד ימין, או השם שמופיע כשמחברים את המכשיר בבלוטות'" rows="3"></textarea>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
-<span class="material-symbols-outlined text-[14px]">shield</span>
-          הפרטים לא מתפרסמים. רק המוצא רואה אותם, כדי לבדוק אם הם תואמים.
-        </p>
-</div>
-</div>
-</section>
-<!-- Process Stepper Tracker -->
-<section class="px-gutter-mobile mt-space-md">
-<div class="bg-surface-container-lowest rounded-md p-space-md shadow-sm">
-<h4 class="font-headline-sm text-headline-sm text-on-surface mb-space-md">סטטוס תהליך ההחזרה</h4>
-<div class="relative flex flex-col gap-space-md">
-<!-- Connecting Line -->
-<div class="absolute right-[15px] top-3 bottom-3 w-0.5 bg-surface-container-high -z-0"></div>
-<!-- Step 1: Active/Done -->
-<div class="flex items-start gap-space-sm relative z-10">
-<div class="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center shrink-0 shadow-sm">
-<span class="material-symbols-outlined text-[18px]">check</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-lg text-label-lg text-on-surface">נמצאה התאמה</span>
-<span class="font-body-sm text-body-sm text-secondary font-medium">התאמה אפשרית של 88%</span>
-</div>
-</div>
-<!-- Step 2: Current Step -->
-<div class="flex items-start gap-space-sm relative z-10">
-<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm animate-pulse">
-<span class="material-symbols-outlined text-[18px]">fingerprint</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-lg text-label-lg text-primary font-semibold">בדיקת סימני זיהוי</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">מסירת פרטים מזהים ובדיקה על ידי המוצא</span>
-</div>
-</div>
-<!-- Step 3: Pending -->
-<div class="flex items-start gap-space-sm relative z-10">
-<div class="w-8 h-8 rounded-full bg-surface-container-high text-outline flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[18px]">handshake</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-lg text-label-lg text-on-surface-variant">תיאום החזרה</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">מקום מוסכם ובטוח בקמפוס</span>
-</div>
-</div>
-<!-- Step 4: Pending -->
-<div class="flex items-start gap-space-sm relative z-10">
-<div class="w-8 h-8 rounded-full bg-surface-container-high text-outline flex items-center justify-center shrink-0">
-<span class="material-symbols-outlined text-[18px]">task_alt</span>
-</div>
-<div class="flex flex-col">
-<span class="font-label-lg text-label-lg text-on-surface-variant">הוחזר לבעליו</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">הדיווח מתעדכן ונסגר</span>
-</div>
-</div>
-</div>
-</div>
-</section>
-<!-- Campus Safe Haven Escrow Card -->
-<section class="px-gutter-mobile mt-space-md">
-<div class="bg-surface-container-low rounded-md p-space-md flex flex-col gap-space-xs">
-<div class="flex items-center gap-space-xs text-on-surface">
-<span class="material-symbols-outlined text-[20px] text-tertiary">account_balance</span>
-<h5 class="font-label-lg text-label-lg">כמה טוענים לבעלות?</h5>
-</div>
-<p class="font-body-sm text-body-sm text-on-surface-variant">
-        ההחזרה לא מאושרת מיד. כל טוען מוסר פרטים מזהים נוספים, והמוצא בודק. אם אי אפשר להכריע, התהליך מושהה והטיפול עובר לגורם האחראי על אבידות ומציאות בקמפוס.
-      </p>
-</div>
-</section>
-<!-- Sticky-Style Bottom Confirmation Call to Action -->
-<section class="px-gutter-mobile mt-space-lg mb-space-md">
-<button class="w-full bg-primary text-on-primary font-label-lg text-label-lg py-3.5 px-space-lg rounded-md flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.98]" id="submit-verification-btn" type="button">
-<span class="material-symbols-outlined text-[20px]">verified_user</span>
-<span>שליחת הפרטים לבדיקת המוצא</span>
-</button>
-<div class="hidden mt-space-sm p-space-sm bg-secondary-container text-on-secondary-container rounded text-center font-label-md text-label-md transition-all" id="confirmation-toast" role="status">
-      הפרטים נשלחו למוצא לבדיקה. תקבלו התראה אחרי הבדיקה.
-    </div>
-</section>
-</div>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — השוואת התאמה</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header data-app-header data-back data-title="השוואת התאמה"></header>
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md" id="main"></main>
 <script>
-  (function() {
-    const claimBtn = document.getElementById('claim-initiate-btn');
-    const secretInput = document.getElementById('secret-details');
-    const submitBtn = document.getElementById('submit-verification-btn');
-    const toast = document.getElementById('confirmation-toast');
+(function () {
+  const { store, render: R, catalog } = FindIt;
+  if (!store.auth.currentUser()) return;
+  const id = FindIt.param('id');
+  const main = document.getElementById('main');
+  const LABELS = { category: 'סוג חפץ', color: 'צבע', location: 'מיקום', time: 'תאריך', brand: 'מותג' };
+  const STEPS = ['התאמה אפשרית', 'בדיקת פרטים מזהים', 'תיאום החזרה', 'הוחזר לבעליו'];
+  const STEP_OF = { possible: 0, claimed: 1, rejected: 1, approved: 2, returned: 3, closed: 0 };
 
-    if (claimBtn && secretInput) {
-      claimBtn.addEventListener('click', () => {
-        secretInput.focus();
-        secretInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    }
+  function side(r, tag, tagCls) {
+    return '<div class="rounded-md border border-hairline bg-surface-container-lowest p-space-sm flex flex-col gap-1.5 min-w-0">'
+      + '<span class="self-start px-2 py-0.5 rounded-full font-label-sm text-label-sm ' + tagCls + '">' + tag + '</span>'
+      + (r.photo ? '<img alt="' + R.esc(r.title) + '" class="w-full h-28 rounded object-cover" src="' + R.esc(r.photo) + '"/>' : R.thumb(r, 'w-full h-28'))
+      + '<h3 class="font-label-lg text-label-lg line-clamp-2">' + R.esc(r.title) + '</h3>'
+      + '<p class="font-body-sm text-body-sm text-on-surface-variant">' + R.esc(R.categoryLabel(r.category)) + ' · ' + R.esc(R.colorLabel(r.color)) + (r.brand ? ' · ' + R.esc(r.brand) : '') + '</p>'
+      + '<p class="font-body-sm text-body-sm text-on-surface-variant">' + R.esc(R.place(r)) + '</p>'
+      + '<p class="font-body-sm text-body-sm text-on-surface-variant">' + R.formatDate(r.date) + '</p>'
+      + (r.description ? '<p class="font-body-sm text-body-sm line-clamp-3">' + R.esc(r.description) + '</p>' : '')
+      + '</div>';
+  }
 
-    if (submitBtn && toast) {
-      submitBtn.addEventListener('click', () => {
-        if (!secretInput.value.trim()) {
-          secretInput.focus();
-          FindIt.toast('כתבו לפחות פרט מזהה אחד לפני השליחה.');
-          return;
-        }
-        toast.classList.remove('hidden');
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-75');
-      });
+  function handoffList() {
+    return '<ul class="flex flex-col gap-1 font-body-sm text-body-sm">' + catalog.handoffSpots.map(s =>
+      '<li class="flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px] text-secondary">shield</span>' + R.esc(s.label) + '</li>').join('') + '</ul>';
+  }
+
+  /* What each side can do, by match status */
+  function actionPanel(m) {
+    const box = (icon, title, body, cls) => '<section class="rounded-md p-space-md flex flex-col gap-space-sm ' + (cls || 'bg-surface-container-lowest border border-hairline shadow-sm') + '">'
+      + '<h2 class="font-headline-sm text-headline-sm flex items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-primary">' + icon + '</span>' + title + '</h2>' + body + '</section>';
+    const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים רק לכם ולצד השני בהתאמה):</p><p class="font-body-md text-body-md">' + R.esc(m.claim.details) + '</p></div>' : '';
+
+    if (m.status === 'returned') return box('task_alt', 'החפץ הוחזר לבעליו', '<p class="font-body-md text-body-md">התהליך הסתיים, ושני הדיווחים נסגרו.</p>', 'bg-emerald-100 text-emerald-700');
+    if (m.status === 'closed') return box('block', 'ההתאמה נסגרה', '<p class="font-body-md text-body-md text-on-surface-variant">אחד הדיווחים נסגר, או שהחפץ כבר הוחזר בהתאמה אחרת.</p>');
+
+    if (m.role === 'owner') {
+      if (m.status === 'possible') {
+        const secret = store.reports.getMySecret(m.lost.id) || '';
+        return box('fingerprint', 'ייתכן שזה החפץ שלכם?',
+          '<p class="font-body-md text-body-md text-on-surface-variant">מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.</p>'
+          + '<form class="flex flex-col gap-space-xs" id="claim-form" novalidate><label class="font-label-lg text-label-lg" for="details">סימנים מזהים</label>'
+          + '<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="details" placeholder="למשל: מדבקה קטנה על הקשת, או השם שמופיע כשמחברים את המכשיר בבלוטות\'" rows="3">' + R.esc(secret) + '</textarea>'
+          + (secret ? '<p class="font-body-sm text-body-sm text-on-surface-variant">מילאנו לפי הסימן הסודי מהדיווח שלכם. אפשר לערוך.</p>' : '')
+          + '<p class="hidden font-body-sm text-body-sm text-error" id="details-error"></p>'
+          + '<button class="' + R.BTN.primary + '" type="submit">שליחת הפרטים לבדיקה</button></form>'
+          + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>הפרטים לא מתפרסמים. רק מי שמצא את החפץ רואה אותם.</p>');
+      }
+      if (m.status === 'claimed') return box('hourglass_top', 'ממתינים לבדיקת המוצא', '<p class="font-body-md text-body-md text-on-surface-variant">תקבלו התראה כשהפרטים ייבדקו.</p>' + sent);
+      if (m.status === 'approved') return box('verified', 'המוצא אישר שהפרטים תואמים',
+        '<p class="font-body-md text-body-md">תאמו איסוף באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
+        + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">קיבלתי את החפץ</button>');
+      if (m.status === 'rejected') return box('block', 'הפרטים לא תאמו', '<p class="font-body-md text-body-md text-on-surface-variant">מי שמצא את החפץ סימן שהפרטים לא תואמים. הדיווח שלכם נשאר פתוח, ונודיע לכם על התאמות נוספות.</p>' + sent);
+    } else {
+      if (m.status === 'possible') return box('hourglass_empty', 'ממתינים לפרטים מזהים', '<p class="font-body-md text-body-md text-on-surface-variant">אם מי שאיבד את החפץ יבקש אותו, הוא ימסור פרטים מזהים ותתבקשו לבדוק אותם. בינתיים אין צורך לעשות כלום.</p>');
+      if (m.status === 'claimed') return box('fingerprint', 'בדקו את הפרטים המזהים',
+        '<p class="font-body-md text-body-md text-on-surface-variant">השוו את הפרטים לחפץ שמצאתם. אל תמסרו את החפץ אם יש ספק.</p>' + sent
+        + '<p class="font-body-sm text-body-sm text-on-surface-variant">אם כמה אנשים טוענים לבעלות ואי אפשר להכריע, אל תאשרו. אפשר להעביר את החפץ לגורם האחראי על אבידות ומציאות בקמפוס.</p>'
+        + '<div class="grid grid-cols-2 gap-space-xs"><button class="' + R.BTN.secondary + '" data-act="approve" type="button">הפרטים תואמים</button><button class="' + R.BTN.danger + '" data-act="reject" type="button">לא תואמים</button></div>');
+      if (m.status === 'approved') return box('handshake', 'תאמו את ההחזרה',
+        '<p class="font-body-md text-body-md">מסרו את החפץ באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
+        + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">החפץ נמסר לבעלים</button>');
+      if (m.status === 'rejected') return box('block', 'סימנתם שהפרטים לא תואמים', '<p class="font-body-md text-body-md text-on-surface-variant">הדיווח שלכם נשאר פתוח להתאמות נוספות.</p>' + sent);
     }
-  })();
-</script></main></body></html>
+    return '';
+  }
+
+  function draw(focusPanel) {
+    const m = store.matches.get(id);
+    if (!m) {
+      main.innerHTML = R.emptyState('lock', 'ההתאמה לא זמינה', 'אפשר לצפות רק בהתאמות של הדיווחים שלכם.', '<a class="' + R.BTN.primary + ' mt-space-xs" href="matches-notifications.html">להתאמות שלי</a>');
+      return;
+    }
+    const bars = Object.keys(m.breakdown).map(k =>
+      '<div class="rounded bg-surface-container-low p-space-sm flex flex-col gap-1"><div class="flex justify-between font-label-md text-label-md"><span>' + LABELS[k] + '</span><span class="text-secondary font-semibold">' + m.breakdown[k] + '%</span></div>'
+      + '<div aria-hidden="true" class="h-1.5 rounded-full bg-surface-variant overflow-hidden"><div class="h-full rounded-full bg-secondary" style="width:' + m.breakdown[k] + '%"></div></div></div>').join('');
+    const step = STEP_OF[m.status];
+    const stepper = '<ol class="flex flex-col gap-space-sm">' + STEPS.map((s, i) => {
+      const done = i < step || m.status === 'returned', cur = i === step && m.status !== 'returned';
+      return '<li class="flex items-center gap-space-sm"' + (cur ? ' aria-current="step"' : '') + '><span aria-hidden="true" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 '
+        + (done ? 'bg-secondary text-on-secondary' : cur ? 'bg-primary text-on-primary' : 'bg-surface-container-high text-on-surface-variant') + '"><span class="material-symbols-outlined text-[18px]">' + (done ? 'check' : ['auto_awesome', 'fingerprint', 'handshake', 'task_alt'][i]) + '</span></span>'
+        + '<span class="font-label-lg text-label-lg ' + (cur ? 'text-primary' : done ? 'text-on-surface' : 'text-on-surface-variant') + '">' + s + (done ? '<span class="sr-only"> (הושלם)</span>' : '') + '</span></li>';
+    }).join('') + '</ol>';
+
+    main.innerHTML =
+      '<section class="rounded-md bg-surface-container-lowest border border-hairline shadow-sm p-space-md flex flex-col gap-space-sm">'
+      + '<div class="flex items-center justify-between gap-space-xs"><h2 class="font-headline-sm text-headline-sm">התאמה אפשרית</h2><span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-lg text-label-lg">' + m.score + '% התאמה</span></div>'
+      + '<div class="flex flex-wrap gap-space-xs">' + R.matchChip(m.status) + '</div>'
+      + '<div class="grid grid-cols-2 gap-space-xs">' + bars + '</div>'
+      + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary">info</span><span>המערכת מציעה התאמה אפשרית בלבד, לפי סוג, צבע, מיקום ותאריך. היא לא קובעת מי הבעלים: ההחלטה מתקבלת אחרי בדיקת פרטים מזהים.</span></p>'
+      + '</section>'
+      + '<section aria-label="השוואת הדיווחים" class="grid grid-cols-2 gap-space-xs">'
+      + side(m.lost, m.role === 'owner' ? 'הדיווח שלכם (אבד)' : 'דיווח אובדן', 'bg-error-container text-on-error-container')
+      + side(m.found, m.role === 'finder' ? 'הדיווח שלכם (נמצא)' : 'דיווח מציאה', 'bg-secondary-container text-on-secondary-container')
+      + '</section>'
+      + '<div id="panel" tabindex="-1">' + actionPanel(m) + '</div>'
+      + '<section class="rounded-md bg-surface-container-lowest border border-hairline p-space-md flex flex-col gap-space-sm"><h2 class="font-headline-sm text-headline-sm">סטטוס התהליך</h2>' + stepper + '</section>';
+
+    const form = document.getElementById('claim-form');
+    if (form) form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const res = store.matches.claim(id, document.getElementById('details').value);
+      if (!res.ok) {
+        const err = document.getElementById('details-error');
+        err.textContent = res.errors.details || res.errors.form; err.classList.remove('hidden');
+        document.getElementById('details').setAttribute('aria-invalid', 'true');
+        document.getElementById('details').focus();
+        return;
+      }
+      FindIt.toast('הפרטים נשלחו לבדיקה.');
+      draw(true);
+    });
+    if (focusPanel) document.getElementById('panel').focus();
+  }
+
+  main.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    const res = act === 'approve' ? store.matches.review(id, true)
+      : act === 'reject' ? store.matches.review(id, false)
+      : store.matches.markReturned(id);
+    FindIt.toast(res.ok ? { approve: 'אישרתם את הפרטים. עכשיו מתאמים החזרה.', reject: 'סימנתם שהפרטים לא תואמים.', returned: 'מעולה! החפץ סומן כהוחזר לבעליו.' }[act] : res.errors.form);
+    draw(true);
+  });
+  draw(false);
+})();
+</script>
+</body></html>

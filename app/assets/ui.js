@@ -15,10 +15,9 @@
     'match-comparison': 'match-comparison.html',
     'profile-settings': 'profile-settings.html',
     'login': 'login.html',
-    'search-browse': null,
-    'matches-notifications': null
+    'search-browse': 'search-browse.html',
+    'matches-notifications': 'matches-notifications.html'
   };
-  var COMING = { 'search-browse': 'חיפוש ומאגר ייבנה בשלב 3.', 'matches-notifications': 'מסך ההתאמות וההתראות ייבנה בשלב 4.' };
 
   function currentPage() {
     var file = location.pathname.split('/').pop() || 'home-feed.html';
@@ -67,17 +66,50 @@
   FindIt.initials = initials;
 
   /* ---------- wiring after the DOM is ready ---------- */
+  /* Links: real hrefs for anchors, plus one delegated click handler so content
+     rendered later (cards, lists) navigates too. */
   function wireNav() {
-    document.querySelectorAll('[data-path]').forEach(function (el) {
-      var path = el.getAttribute('data-path');
-      if (!(path in ROUTES)) return;
-      if (ROUTES[path]) {
-        if (el.tagName === 'A') el.setAttribute('href', ROUTES[path]);
-        else el.addEventListener('click', function () { FindIt.go(path); });
-      } else {
-        el.addEventListener('click', function (e) { e.preventDefault(); FindIt.toast(COMING[path]); });
-      }
+    document.querySelectorAll('a[data-path]').forEach(function (el) {
+      var target = ROUTES[el.getAttribute('data-path')];
+      if (target) el.setAttribute('href', target);
     });
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest && e.target.closest('[data-path]');
+    if (!el) return;
+    var target = ROUTES[el.getAttribute('data-path')];
+    if (!target) return;
+    e.preventDefault();
+    location.href = target;
+  });
+
+  /* <header data-app-header data-title="..." data-back> and <nav data-tabbar="active-path"> */
+  function renderChrome() {
+    var h = document.querySelector('[data-app-header]');
+    if (h) {
+      var back = h.hasAttribute('data-back');
+      h.className = 'fixed top-0 inset-x-0 z-50 pt-safe bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]';
+      h.innerHTML = '<div class="h-16 px-gutter-mobile max-w-md mx-auto flex items-center justify-between gap-space-sm">'
+        + '<div class="flex items-center gap-space-sm min-w-0">'
+        + (back
+          ? '<button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface" data-back-btn type="button"><span aria-hidden="true" class="material-symbols-outlined text-[24px]">arrow_forward</span></button>'
+          : '<a aria-label="FindIt AI, לדף הבית" class="flex items-center gap-space-xs min-h-[44px]" data-path="home-feed" href="#"><span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">travel_explore</span></span><span class="font-headline-sm text-headline-sm text-primary">FindIt AI</span></a>')
+        + (back || h.dataset.title ? '<h1 class="font-headline-sm text-headline-sm text-on-surface truncate' + (back ? '' : ' sr-only') + '"></h1>' : '')
+        + '</div><div class="flex items-center gap-space-xs">'
+        + '<a aria-label="התראות" data-unread-label class="relative w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container text-on-surface-variant" data-path="matches-notifications" href="#"><span aria-hidden="true" class="material-symbols-outlined text-[24px]">notifications</span><span aria-hidden="true" data-unread-count class="hidden absolute top-1.5 left-1.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-error text-on-error font-label-sm text-label-sm font-bold rounded-full"></span></a>'
+        + '<a aria-label="פרופיל והגדרות" class="w-11 h-11 flex items-center justify-center rounded-full hover:opacity-85" data-path="profile-settings" href="#"><span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center" data-avatar></span></a>'
+        + '</div></div>';
+      var title = h.querySelector('h1');
+      if (title) title.textContent = h.dataset.title || '';
+      var bb = h.querySelector('[data-back-btn]');
+      if (bb) bb.addEventListener('click', FindIt.back);
+    }
+    var nav = document.querySelector('[data-tabbar]');
+    if (nav && FindIt.render) {
+      nav.setAttribute('aria-label', 'ניווט ראשי');
+      nav.className = 'fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/95 backdrop-blur-xl shadow-[0_-2px_12px_rgba(30,64,175,0.06)]';
+      nav.innerHTML = FindIt.render.tabbar(nav.getAttribute('data-tabbar'));
+    }
   }
 
   function renderUser() {
@@ -109,6 +141,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', function () {
+    renderChrome();
     wireNav();
     renderUser();
     renderBadges();
