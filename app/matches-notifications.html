@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — התאמות והתראות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header data-app-header data-title="התאמות והתראות"></header>
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-28 flex flex-col gap-space-lg">
+
+<section aria-labelledby="matches-title" class="flex flex-col gap-space-sm">
+<h2 class="font-headline-md text-headline-md" id="matches-title">התאמות אפשריות</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px] text-tertiary">info</span><span>ההתאמות מחושבות אוטומטית לפי סוג, צבע, מיקום ותאריך. זו הצעה בלבד: הבעלות נקבעת אחרי בדיקת פרטים מזהים.</span></p>
+<div class="flex flex-col gap-space-sm" id="matches"></div>
+</section>
+
+<section aria-labelledby="notif-title" class="flex flex-col gap-space-sm">
+<h2 class="font-headline-md text-headline-md" id="notif-title">התראות</h2>
+<div class="flex flex-col gap-space-xs" id="notifications"></div>
+</section>
+</main>
+<nav data-tabbar="matches-notifications"></nav>
+<script>
+(function () {
+  const { store, render: R } = FindIt;
+  if (!store.auth.currentUser()) return;
+  const $ = (id) => document.getElementById(id);
+
+  const matches = store.matches.listMine();
+  $('matches').innerHTML = matches.length ? matches.map(m => {
+    const mine = m.role === 'owner' ? m.lost : m.found, other = m.role === 'owner' ? m.found : m.lost;
+    const label = m.role === 'owner' ? 'לחפץ שאיבדתם' : 'לחפץ שמצאתם';
+    return '<a class="rounded-md border border-hairline bg-surface-container-lowest p-space-md shadow-sm flex flex-col gap-space-sm hover:shadow-hover" href="match-comparison.html?id=' + encodeURIComponent(m.id) + '">'
+      + '<span class="flex items-center justify-between gap-space-xs">' + R.matchChip(m.status)
+      + '<span class="px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-lg text-label-lg">' + m.score + '% התאמה</span></span>'
+      + '<span class="flex items-center gap-space-sm">' + R.thumb(other, 'w-14 h-14')
+      + '<span class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg truncate">' + R.esc(other.title) + '</span>'
+      + '<span class="font-body-sm text-body-sm text-on-surface-variant truncate">' + R.esc(R.place(other)) + ' · ' + R.formatDate(other.date) + '</span>'
+      + '<span class="font-body-sm text-body-sm text-on-surface-variant truncate">' + label + ': ' + R.esc(mine.title) + '</span></span></span>'
+      + '<span class="inline-flex items-center gap-1 font-label-lg text-label-lg text-primary">לפרטים ולאימות<span aria-hidden="true" class="material-symbols-outlined text-[16px]">arrow_back</span></span>'
+      + '</a>';
+  }).join('') : R.emptyState('auto_awesome', 'עוד אין התאמות', 'כשיתפרסם דיווח שמתאים לאחד הדיווחים שלכם, הוא יופיע כאן.');
+
+  const ICON = { match: 'auto_awesome', claim: 'fingerprint', claim_approved: 'verified', claim_rejected: 'block', returned: 'task_alt', system: 'info' };
+  const notes = store.notifications.listMine();
+  $('notifications').innerHTML = notes.length ? notes.map(n => {
+    const unread = !n.readAt;
+    const body = '<span aria-hidden="true" class="w-10 h-10 rounded-full ' + (unread ? 'bg-primary-fixed text-primary' : 'bg-surface-container text-on-surface-variant') + ' flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">' + (ICON[n.kind] || 'notifications') + '</span></span>'
+      + '<span class="flex flex-col gap-0.5 min-w-0"><span class="font-body-md text-body-md">' + (unread ? '<span class="sr-only">חדש: </span>' : '') + R.esc(n.text) + '</span>'
+      + '<span class="font-label-sm text-label-sm text-on-surface-variant">' + R.relTime(n.createdAt) + '</span></span>'
+      + (unread ? '<span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-error shrink-0 mt-2"></span>' : '');
+    const cls = 'flex items-start gap-space-sm rounded-md p-space-sm ' + (unread ? 'bg-surface-container-lowest border border-hairline shadow-sm' : '');
+    const isMatch = n.refId && /^m-/.test(n.refId) && store.matches.get(n.refId);
+    return isMatch ? '<a class="' + cls + ' hover:bg-surface-container-low" href="match-comparison.html?id=' + encodeURIComponent(n.refId) + '">' + body + '</a>' : '<div class="' + cls + '">' + body + '</div>';
+  }).join('') : R.emptyState('notifications_off', 'אין התראות');
+
+  // Opening this screen counts as reading the notifications
+  store.notifications.markRead();
+  document.addEventListener('DOMContentLoaded', () => FindIt.refreshBadges());
+})();
+</script>
+</body></html>

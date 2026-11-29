@@ -33,15 +33,15 @@
     var reports = [
       /* The main story: black over-ear headphones, lost on floor 2 of the library,
          found two days later on the entrance floor -> possible match 88%. */
-      report({ id: 'r-headphones-lost', ownerId: 'u-lost', type: 'lost', status: 'possible_match',
+      report({ id: 'r-headphones-lost', ownerId: 'u-lost', type: 'lost', status: 'lost',
         category: 'electronics', color: 'black', brand: 'Sony', title: 'אוזניות סוני שחורות',
         description: 'אוזניות שחורות מעל האוזן, עם כריות אוזניים רכות.',
         buildingId: 'library', locationDetail: 'קומה 2', daysAgo: 2, dateDaysAgo: 2 }),
-      report({ id: 'r-headphones-found', ownerId: 'u-found', type: 'found', status: 'possible_match',
+      report({ id: 'r-headphones-found', ownerId: 'u-found', type: 'found', status: 'found',
         category: 'electronics', color: 'black', title: 'אוזניות שחורות בקייס',
         description: 'אוזניות שחורות מעל האוזן בתוך קייס כהה. הופקדו בעמדת הביטחון בספרייה.',
         buildingId: 'library', locationDetail: 'קומת הכניסה', daysAgo: 0, hoursAgo: 3 }),
-      report({ id: 'r-keys-lost', ownerId: 'u-lost', type: 'lost', status: 'verifying',
+      report({ id: 'r-keys-lost', ownerId: 'u-lost', type: 'lost', status: 'lost',
         category: 'keys', color: 'blue', title: 'מפתחות עם מחזיק מפתחות כחול',
         description: 'צרור של שלושה מפתחות על מחזיק בד כחול.',
         buildingId: 'humanities', locationDetail: 'כיתות הלימוד, קומה 1', daysAgo: 3 }),
@@ -58,8 +58,8 @@
         description: 'בקבוק מתכת אפור כהה מט. מופקד בעמדת הביטחון בשער הראשי.',
         buildingId: 'library', locationDetail: 'קומה 2, חדר עיון', daysAgo: 0, hoursAgo: 1 }),
       report({ id: 'r-earbuds-found', ownerId: 'u-found', type: 'found', status: 'found',
-        category: 'electronics', color: 'black', title: 'אוזניות TWS עם קייס טעינה',
-        description: 'אוזניות אלחוטיות קטנות בקייס טעינה שחור מט.',
+        category: 'electronics', color: 'white', title: 'אוזניות אלחוטיות עם קייס טעינה',
+        description: 'אוזניות אלחוטיות קטנות בקייס טעינה לבן.',
         buildingId: 'cafeteria', locationDetail: 'שולחנות המרפסת', daysAgo: 0, hoursAgo: 5 }),
       report({ id: 'r-hoodie-lost', ownerId: 'u-found', type: 'lost', status: 'lost',
         category: 'clothing', color: 'blue', title: "סווטשירט רוכסן עם קפוצ'ון",
@@ -78,24 +78,17 @@
       { reportId: 'r-card-lost', secretMarks: 'מספר הסטודנט מסתיים ב-17' }
     ];
 
-    var matches = [
-      { id: 'm-headphones', lostId: 'r-headphones-lost', foundId: 'r-headphones-found', score: 88,
-        breakdown: { category: 100, color: 100, location: 75, time: 60 }, status: 'possible', createdAt: ago(0, 2) }
-    ];
+    /* Matches are not seeded: store.init() runs the matching engine over these reports,
+       which yields the headphones match at 88%. */
 
     var notifications = [
-      { id: 'n-1', userId: 'u-lost', kind: 'match', refId: 'm-headphones', createdAt: ago(0, 2), readAt: null,
-        text: 'נמצא פריט שעשוי להתאים לחפץ שאיבדתם. היכנסו לאפליקציה לצפייה בפרטים ולהמשך תהליך האימות.' },
-      { id: 'n-2', userId: 'u-found', kind: 'match', refId: 'm-headphones', createdAt: ago(0, 2), readAt: null,
-        text: 'דיווח "אבד" חדש עשוי להתאים לחפץ שמצאתם. אם מי שאיבד ימסור פרטים מזהים, תתבקשו לבדוק אותם.' },
       { id: 'n-3', userId: 'u-lost', kind: 'claim_approved', refId: 'r-card-lost', createdAt: ago(9), readAt: ago(9),
         text: 'המוצא אישר שהפרטים המזהים שמסרתם עבור כרטיס הסטודנט תואמים.' },
       { id: 'n-4', userId: 'u-lost', kind: 'system', refId: null, createdAt: ago(1), readAt: null,
         text: 'דיווחים פתוחים עוברים לארכיון אחרי 30 יום. תקבלו התראה לפני כן, ותוכלו להאריך את הדיווח.' }
     ];
 
-    return { users: users, reports: reports, secrets: secrets, matches: matches, notifications: notifications,
-      claims: [], handoffs: [], feedback: [] };
+    return { users: users, reports: reports, secrets: secrets, matches: [], claims: [], notifications: notifications };
   }
 
   return { build: build, DEMO_PASSWORD: DEMO_PASSWORD };

@@ -6,7 +6,7 @@ Product definition (problem, users, survey, success metrics, MVP scope): `docs/p
 MVP work plan (stages 0–7, decisions, data model, matching rules): `docs/mvp-plan.md`. Tick its checkboxes as stages are done.
 
 The project has four parts:
-1. **App prototype**: four mobile screens as plain HTML + Tailwind CDN.
+1. **App (MVP)**: a working mobile web app in plain HTML + Tailwind CDN, data in `localStorage`. Open `app/index.html`.
 2. **Marketing sites** (אתרי תדמית): three alternative versions, each a Claude Design canvas with one responsive, interactive page.
 3. **Prompts and screenshots**: for rebuilding the sites in other tools (Stitch, etc.).
 4. **Claude Code setup**: subagents, a sound hook, and a Stitch MCP brief.
@@ -16,10 +16,11 @@ The project has four parts:
 ```
 CLAUDE.md, DESIGN.md, stitch-brief.md
 docs/           product-definition.md (Hebrew product spec: stages 1–3), mvp-plan.md (work plan)
-app/            home-feed.html, my-reports.html, report-item.html, match-comparison.html,
-                login.html, profile-settings.html
+app/            index.html (entry), login.html, home-feed.html, search-browse.html, report-item.html,
+                my-reports.html, matches-notifications.html, match-comparison.html, profile-settings.html
 app/assets/     tailwind-config.js (shared tokens), base.css, ui.js (auth guard, routes, toast, badges)
-app/js/         store.js (data layer), adapter-local.js (localStorage), data/catalog.js, data/seed.js
+app/js/         store.js (data layer), adapter-local.js (localStorage), match.js (scoring), agent.js (simulated AI),
+                render.js (cards, chips, tab bar), data/catalog.js, data/seed.js
 tests/          node --test tests/*.test.js
 app/screens/    reference screenshots of the app screens (screen*.png)
 sites/v1-clean/project/        canvas.json + Main.dc.html  (version 1)
@@ -31,32 +32,31 @@ shots/  shots2/                prompts + screenshots for versions 1 and 2
 
 The canvases live on claude.ai. The `sites/` folders are snapshots of their files, so re-export after editing a canvas in the browser.
 
-## 1. App prototype (mobile)
+## 1. App (MVP)
 
-| File | Screen | `shell-type` | Contents |
-|---|---|---|---|
-| `DESIGN.md` | Design system | — | Tokens in YAML front matter + prose rules. Source of truth |
-| `home-feed.html` | Home Feed (`home-feed`) | `mobile_tab` | Hero, lost/found CTAs, AI match banner, search, quick AI agent, categories, recent reports |
-| `my-reports.html` | My Reports (`my-reports`) | `mobile_tab` | Match alert, Reports/Notifications tabs, status filters, report cards |
-| `report-item.html` | Report Item (`report-item`) | `mobile_stack` | Lost/found toggle, AI autofill + voice sim, report form, photo upload, match modal |
-| `match-comparison.html` | AI Match Comparison | `mobile_stack` | Score breakdown, side-by-side reports, secure verification, return stepper |
-| `login.html` | Login / Register | `mobile_stack` | Email + password, inline errors, demo-account quick login. Public page (`<meta name="findit-public">`) |
-| `profile-settings.html` | Profile & Settings (`profile-settings`) | `mobile_stack` | Display name, role, switch demo account, reset demo data, log out |
+Run it: open `app/index.html` in a browser (internet needed for Tailwind and fonts). Demo accounts: `lost@demo.findit`, `found@demo.findit`, `office@demo.findit`, password `demo1234`, or one-click login on the login screen.
 
-Every screen loads, in order: Rubik + Material Symbols (once), `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/store.js`, `assets/ui.js`. Don't inline the Tailwind config again. Use `FindIt.toast()` instead of `alert()`.
+| File | Screen | Contents |
+|---|---|---|
+| `DESIGN.md` | Design system | Tokens in YAML front matter + prose rules. Source of truth |
+| `index.html` | Entry | Redirects to the home feed (which redirects to login when signed out) |
+| `login.html` | Login / Register | Email + password, inline errors, demo quick login. Public page (`<meta name="findit-public">`) |
+| `home-feed.html` | Home | Lost/found CTAs, active-match banner, search, AI agent box, categories, 5 recent reports |
+| `search-browse.html` | Search & browse | Free text, lost/found toggle, category/color/building/date filters, agent filter hint |
+| `report-item.html` | New report | Lost/found, agent autofill, form, photo (downscaled), secret mark, result with matches |
+| `my-reports.html` | My reports | Status filters, best-match link, two-step close, owner-only secret |
+| `matches-notifications.html` | Matches & notifications | My matches by score; notifications (marked read on open) |
+| `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / returned, stepper |
+| `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out |
 
+How it fits together:
+- Every screen loads, in order: Rubik + Material Symbols, `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/match.js`, `js/agent.js`, `js/store.js`, `js/render.js`, `assets/ui.js`. Don't inline the Tailwind config. Use `FindIt.toast()` instead of `alert()`.
 - JS files are classic scripts (so `file://` works) that attach to `window.FindIt` and also export for Node tests.
-- Screens read and write data only through `FindIt.store`. Public reads return a projection with no `ownerId` and no secret identifiers; only the owner gets `getMySecret()`.
-- `ui.js` redirects signed-out visitors to `login.html?next=…` before the page paints.
-- Demo accounts: `lost@demo.findit`, `found@demo.findit`, `office@demo.findit`, password `demo1234`.
-
-The stack is static HTML with no server and no API key (see `docs/mvp-plan.md`): data goes through one store backed by `localStorage`, matching is computed in JS, and the AI agent is a simulation.
-
-**Navigation (`data-path`)**:
-- Paths: `home-feed`, `search-browse`, `report-item`, `report-lost`, `report-found`, `matches-notifications`, `my-reports`, `profile-settings`.
-- `ui.js` maps each `data-path` to a file (`FindIt.routes`) and sets the `href`.
-- Not built yet: `search-browse` (stage 3), `matches-notifications` (stage 4). Their links show a toast.
-- `report-lost` / `report-found` open `report-item.html?mode=lost|found`.
+- Screens read and write only through `FindIt.store`. Public reads have no `ownerId` and no secrets; a match opens only for its two participants; claim details are seen only by them.
+- `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
+- Statuses: report `lost` / `found` / `possible_match` / `verifying` / `returned` / `closed`; match `possible` / `claimed` / `approved` / `rejected` / `returned` / `closed`.
+- Seed data is rebuilt when `SCHEMA_VERSION` in `store.js` changes. Matches are computed by `match.js`, not seeded.
+- Tests: `node --test tests/*.test.js`.
 
 Bottom tab bar (right → left): בית · חיפוש ומאגר · (+) דיווח חדש · התאמות · הדיווחים שלי.
 
@@ -161,12 +161,10 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
   - Put `aria-label` on icon-only buttons.
   - Don't block zoom.
 
-## Known issues in the app prototype
+## Known limits of the MVP
 
-Stage 0 of `docs/mvp-plan.md` fixed the issues `items-checker` had found: privacy leaks, inconsistent demo data, non-existent Tailwind classes, radius and color drift, the duplicated config, English headers, the broken logo, gendered copy, emoji, gradient washes, `alert()`, `user-scalable=no`, the redundant FAB, `data-alt`, and touch targets under 44px.
-
-Still open:
-- Card content on the home feed and my-reports is still static markup; it moves to the store in stages 2–3.
-- `search-browse`, `matches-notifications` and the campus-office queue don't exist yet.
-- The building list in `report-item.html` is generic. It waits for the real list of buildings on the Mount Scopus campus.
-- The item photos are remote placeholder images.
+- Data lives in one browser (`localStorage`): two phones don't see each other's reports. A real pilot needs a server adapter (see `docs/mvp-plan.md`).
+- Login is a demo: SHA-256 with salt in the browser, not secure. Privacy rules are enforced in `store.js`, not by a server.
+- Buildings and hand-off spots in `js/data/catalog.js` are placeholders until the real Mount Scopus list arrives.
+- Not built: campus-office queue, 30-day archive, editing a report, satisfaction survey.
+- Photos are stored as downscaled data URLs; many photos can fill `localStorage` (the form shows an error).
