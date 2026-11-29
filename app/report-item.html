@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="assets/ui.js"></script>
-  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_forward</span></button><span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">travel_explore</span></span><h1 class="font-headline-sm text-headline-sm text-on-surface">דיווח חדש</h1></div><div class="flex items-center gap-space-xs"><button aria-label="פעולות נוספות" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><img alt="תמונת פרופיל" class="w-8 h-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAe-zHqUD07hiNARRWsahTMten0a8W0zNGqAjqR4IYix1T7H69P-LrSmmHC6ZqNGhbNJ2TXq5nTaKXSPiiMa_IybbIi4nCMvuGrkuV63tTokun5jfOoffAWy6nIre1J_d4ZkfdGib_DAxlstVsndX8c85v5_W-A0qs4hhd54-4tH3xUVd0dN3JiwEhQ4LGx94J1x2yAhFWzQUR84AY7o9YV-39F9KeREvpafwrOQVc"/></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/store.js"></script><script src="assets/ui.js"></script>
+  </head><body class="bg-surface text-on-surface font-body-md text-body-md flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()"><span class="material-symbols-outlined text-[24px]">arrow_forward</span></button><span aria-hidden="true" class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">travel_explore</span></span><h1 class="font-headline-sm text-headline-sm text-on-surface">דיווח חדש</h1></div><div class="flex items-center gap-space-xs"><button aria-label="פעולות נוספות" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">more_vert</span></button><a aria-label="פרופיל והגדרות" class="w-11 h-11 flex items-center justify-center rounded-full hover:opacity-85 transition-opacity" data-path="profile-settings" href="#"><span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-on-primary-fixed font-label-lg text-label-lg flex items-center justify-center" data-avatar></span></a></div></div></header><main class="flex flex-col relative w-full pt-16 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
 <!-- Type Selector Segmented Pill -->
 <section class="px-margin-mobile pt-space-md">
 <div class="bg-surface-container p-1 rounded-full flex relative items-center shadow-sm">
@@ -169,13 +169,6 @@
 <div class="relative">
 <select class="border border-input-border focus:border-primary-container w-full bg-surface-container-lowest text-on-surface rounded py-3 pr-10 pl-3 font-body-md text-body-md shadow-xs appearance-none focus:outline-none focus:bg-surface-container-low" id="campus-building">
 <option value="">בחרו בניין בקמפוס</option>
-<option value="ספרייה מרכזית">הספרייה המרכזית</option>
-<option value="בניין הנדסה">בניין הנדסה / כיתות מחשבים</option>
-<option value="מתחם מדעי הרוח">בניין מדעי הרוח</option>
-<option value="קפיטריה ראשית">הקפיטריה הראשית והרחבה</option>
-<option value="מעונות סטודנטים">מעונות הסטודנטים</option>
-<option value="תחנת אוטובוס/שער">שער ראשי / תחנות אוטובוס</option>
-<option value="אחר">אזור אחר בקמפוס</option>
 </select>
 <span class="material-symbols-outlined text-outline text-[20px] absolute right-3 top-3.5 pointer-events-none">domain</span>
 <span class="material-symbols-outlined text-outline text-[20px] absolute left-3 top-3.5 pointer-events-none">arrow_drop_down</span>
@@ -392,7 +385,7 @@
     // Simulate smart parsing
     inputName.value = "ארנק עור שחור";
     inputDesc.value = "ארנק עור שחור מתקפל, עם תפרים כפולים";
-    building.value = "ספרייה מרכזית";
+    building.value = "library";
     locDetail.value = "בסמוך לשולחנות הקריאה בקומת הכניסה";
 
     // Set Category to Wallet (3rd pill)
@@ -467,5 +460,11 @@
     const today = new Date().toISOString().split('T')[0];
     const dateInput = document.getElementById('item-date');
     if (dateInput) dateInput.value = today;
+    // Buildings come from js/data/catalog.js (one list for the whole app)
+    const select = document.getElementById('campus-building');
+    FindIt.catalog.buildings.forEach(b => select.add(new Option(b.pilot ? b.label + ' (פיילוט)' : b.label, b.id)));
+    // report-lost / report-found arrive as ?mode=lost|found
+    const mode = FindIt.param('mode');
+    if (mode === 'lost' || mode === 'found') switchMode(mode);
   });
 </script></main></body></html>

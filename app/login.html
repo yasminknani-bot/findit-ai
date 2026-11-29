@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><meta content="true" name="findit-public"/><title>FindIt AI — התחברות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/store.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-safe pb-space-xl flex flex-col gap-space-lg">
+
+<!-- Brand -->
+<header class="pt-space-xl flex flex-col items-center text-center gap-space-sm">
+<span aria-hidden="true" class="w-14 h-14 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-[32px]">travel_explore</span></span>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile text-primary">FindIt AI</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">אבידות ומציאות בקמפוס, במקום אחד.</p>
+</header>
+
+<!-- Mode switch -->
+<div class="bg-surface-container p-1 rounded-full flex" role="group" aria-label="בחירת פעולה">
+<button aria-pressed="true" class="mode-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg bg-primary text-on-primary shadow-sm" data-mode="login" type="button">התחברות</button>
+<button aria-pressed="false" class="mode-btn flex-1 min-h-[44px] rounded-full font-label-lg text-label-lg text-on-surface-variant" data-mode="register" type="button">הרשמה</button>
+</div>
+
+<!-- Form -->
+<form class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-md" id="auth-form" novalidate>
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="form-title">כניסה לחשבון</h2>
+<p class="hidden rounded bg-error-container text-on-error-container font-body-sm text-body-sm p-space-sm" id="form-error" role="alert"></p>
+
+<div class="hidden flex-col gap-space-xs" id="name-field">
+<label class="font-label-lg text-label-lg text-on-surface" for="displayName">שם תצוגה</label>
+<input autocomplete="nickname" class="w-full border border-input-border focus:border-primary-container bg-surface-container-lowest rounded py-3 px-3 font-body-md text-body-md focus:outline-none" id="displayName" name="displayName" type="text"/>
+<p class="font-body-sm text-body-sm text-on-surface-variant">השם לא מוצג בדיווחים ציבוריים.</p>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="displayName"></p>
+</div>
+
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="email">דוא"ל</label>
+<input autocomplete="email" class="w-full border border-input-border focus:border-primary-container bg-surface-container-lowest rounded py-3 px-3 font-body-md text-body-md focus:outline-none text-left" dir="ltr" id="email" inputmode="email" name="email" type="email"/>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="email"></p>
+</div>
+
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="password">סיסמה</label>
+<div class="relative">
+<input autocomplete="current-password" class="w-full border border-input-border focus:border-primary-container bg-surface-container-lowest rounded py-3 pl-12 pr-3 font-body-md text-body-md focus:outline-none text-left" dir="ltr" id="password" name="password" type="password"/>
+<button aria-label="הצגת הסיסמה" aria-pressed="false" class="absolute left-0 top-0 w-11 h-full flex items-center justify-center text-on-surface-variant" id="toggle-password" type="button"><span class="material-symbols-outlined text-[20px]">visibility</span></button>
+</div>
+<p class="hidden font-body-sm text-body-sm text-on-surface-variant" id="password-hint">לפחות 8 תווים.</p>
+<p class="hidden font-body-sm text-body-sm text-error" data-error-for="password"></p>
+</div>
+
+<button class="w-full min-h-[48px] bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg rounded shadow-sm disabled:opacity-60" id="submit-btn" type="submit">התחברות</button>
+</form>
+
+<!-- Demo notice -->
+<section class="rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant p-space-md flex items-start gap-space-sm">
+<span aria-hidden="true" class="material-symbols-outlined text-[20px] shrink-0">info</span>
+<p class="font-body-sm text-body-sm">זו גרסת הדגמה: הנתונים נשמרים רק בדפדפן הזה, וההתחברות לא מאובטחת. אל תשתמשו בסיסמה אמיתית.</p>
+</section>
+
+<!-- Demo accounts -->
+<section aria-labelledby="demo-title" class="flex flex-col gap-space-sm">
+<h2 class="font-label-lg text-label-lg text-on-surface" id="demo-title">כניסה מהירה לחשבונות דמו</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">כדי לראות את שני צדי התהליך. הסיסמה של כולם: <span class="font-semibold" dir="ltr">demo1234</span></p>
+<div class="flex flex-col gap-space-xs" id="demo-list"></div>
+</section>
+
+</main>
+<script>
+(function () {
+  const store = FindIt.store;
+  const next = FindIt.param('next');
+  const safeNext = next && /^[\w-]+\.html(\?[\w=&-]*)?$/.test(next) ? next : 'home-feed.html';
+  if (store.auth.currentUser()) { location.replace(safeNext); return; }
+
+  const form = document.getElementById('auth-form');
+  const submitBtn = document.getElementById('submit-btn');
+  const formError = document.getElementById('form-error');
+  let mode = 'login';
+
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.mode-btn').forEach(b => {
+      const on = b.dataset.mode === m;
+      b.setAttribute('aria-pressed', on);
+      b.classList.toggle('bg-primary', on); b.classList.toggle('text-on-primary', on); b.classList.toggle('shadow-sm', on);
+      b.classList.toggle('text-on-surface-variant', !on);
+    });
+    const reg = m === 'register';
+    document.getElementById('name-field').classList.toggle('hidden', !reg);
+    document.getElementById('name-field').classList.toggle('flex', reg);
+    document.getElementById('password-hint').classList.toggle('hidden', !reg);
+    document.getElementById('password').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+    document.getElementById('form-title').textContent = reg ? 'יצירת חשבון' : 'כניסה לחשבון';
+    submitBtn.textContent = reg ? 'יצירת חשבון' : 'התחברות';
+    showErrors({});
+  }
+
+  function showErrors(errors) {
+    formError.textContent = errors.form || '';
+    formError.classList.toggle('hidden', !errors.form);
+    document.querySelectorAll('[data-error-for]').forEach(p => {
+      const msg = errors[p.dataset.errorFor] || '';
+      const input = document.getElementById(p.dataset.errorFor);
+      p.textContent = msg; p.classList.toggle('hidden', !msg);
+      input.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg) { p.id = 'err-' + p.dataset.errorFor; input.setAttribute('aria-describedby', p.id); }
+      else input.removeAttribute('aria-describedby');
+    });
+    const first = Object.keys(errors).find(k => k !== 'form');
+    if (first) document.getElementById(first).focus();
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+  document.getElementById('toggle-password').addEventListener('click', function () {
+    const input = document.getElementById('password');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show);
+    this.setAttribute('aria-label', show ? 'הסתרת הסיסמה' : 'הצגת הסיסמה');
+    this.querySelector('span').textContent = show ? 'visibility_off' : 'visibility';
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = form.email.value, password = form.password.value;
+    submitBtn.disabled = true;
+    try {
+      const res = mode === 'register'
+        ? await store.auth.register({ email, password, displayName: form.displayName.value })
+        : await store.auth.login(email, password);
+      if (res.ok) location.replace(safeNext);
+      else showErrors(res.errors);
+    } catch (err) {
+      showErrors({ form: err.message === 'storage-full' ? 'אין מקום לשמור נתונים בדפדפן.' : 'משהו השתבש. נסו שוב.' });
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  const ROLE = { student: 'חשבון סטודנט', campus_office: 'מוקד האבידות בקמפוס' };
+  const ICON = { 'u-lost': 'search', 'u-found': 'front_hand', 'u-office': 'account_balance' };
+  const list = document.getElementById('demo-list');
+  store.auth.listDemoUsers().forEach(u => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'w-full min-h-[56px] flex items-center gap-space-sm text-right bg-surface-container-lowest border border-hairline rounded-md px-space-md py-2 hover:shadow-hover transition-shadow';
+    btn.innerHTML = '<span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]"></span></span>'
+      + '<span class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-on-surface"></span><span class="font-body-sm text-body-sm text-on-surface-variant" dir="ltr"></span></span>';
+    btn.querySelector('.material-symbols-outlined').textContent = ICON[u.id] || 'person';
+    btn.querySelector('.font-label-lg').textContent = u.displayName.replace(/^דמו:\s*/, '') + ' · ' + ROLE[u.role];
+    btn.querySelector('[dir="ltr"]').textContent = u.email;
+    btn.addEventListener('click', () => { if (store.auth.switchDemoUser(u.id).ok) location.replace(safeNext); });
+    list.appendChild(btn);
+  });
+})();
+</script>
+</body></html>

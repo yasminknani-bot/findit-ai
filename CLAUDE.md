@@ -16,8 +16,11 @@ The project has four parts:
 ```
 CLAUDE.md, DESIGN.md, stitch-brief.md
 docs/           product-definition.md (Hebrew product spec: stages 1–3), mvp-plan.md (work plan)
-app/            home-feed.html, my-reports.html, report-item.html, match-comparison.html
-app/assets/     tailwind-config.js (shared tokens), base.css, ui.js (toast)
+app/            home-feed.html, my-reports.html, report-item.html, match-comparison.html,
+                login.html, profile-settings.html
+app/assets/     tailwind-config.js (shared tokens), base.css, ui.js (auth guard, routes, toast, badges)
+app/js/         store.js (data layer), adapter-local.js (localStorage), data/catalog.js, data/seed.js
+tests/          node --test tests/*.test.js
 app/screens/    reference screenshots of the app screens (screen*.png)
 sites/v1-clean/project/        canvas.json + Main.dc.html  (version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
@@ -37,16 +40,23 @@ The canvases live on claude.ai. The `sites/` folders are snapshots of their file
 | `my-reports.html` | My Reports (`my-reports`) | `mobile_tab` | Match alert, Reports/Notifications tabs, status filters, report cards |
 | `report-item.html` | Report Item (`report-item`) | `mobile_stack` | Lost/found toggle, AI autofill + voice sim, report form, photo upload, match modal |
 | `match-comparison.html` | AI Match Comparison | `mobile_stack` | Score breakdown, side-by-side reports, secure verification, return stepper |
+| `login.html` | Login / Register | `mobile_stack` | Email + password, inline errors, demo-account quick login. Public page (`<meta name="findit-public">`) |
+| `profile-settings.html` | Profile & Settings (`profile-settings`) | `mobile_stack` | Display name, role, switch demo account, reset demo data, log out |
 
-Every screen loads, in order: Rubik + Material Symbols (once), `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, `assets/ui.js`. Don't inline the Tailwind config again. Use `FindIt.toast()` instead of `alert()`.
+Every screen loads, in order: Rubik + Material Symbols (once), `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/store.js`, `assets/ui.js`. Don't inline the Tailwind config again. Use `FindIt.toast()` instead of `alert()`.
+
+- JS files are classic scripts (so `file://` works) that attach to `window.FindIt` and also export for Node tests.
+- Screens read and write data only through `FindIt.store`. Public reads return a projection with no `ownerId` and no secret identifiers; only the owner gets `getMySecret()`.
+- `ui.js` redirects signed-out visitors to `login.html?next=…` before the page paints.
+- Demo accounts: `lost@demo.findit`, `found@demo.findit`, `office@demo.findit`, password `demo1234`.
 
 The stack is static HTML with no server and no API key (see `docs/mvp-plan.md`): data goes through one store backed by `localStorage`, matching is computed in JS, and the AI agent is a simulation.
 
 **Navigation (`data-path`)**:
 - Paths: `home-feed`, `search-browse`, `report-item`, `report-lost`, `report-found`, `matches-notifications`, `my-reports`, `profile-settings`.
-- All links are `href="#"`.
-- Not built yet: `search-browse`, `matches-notifications`, `profile-settings`.
-- `report-lost` / `report-found` should map to `report-item` with the mode preselected.
+- `ui.js` maps each `data-path` to a file (`FindIt.routes`) and sets the `href`.
+- Not built yet: `search-browse` (stage 3), `matches-notifications` (stage 4). Their links show a toast.
+- `report-lost` / `report-found` open `report-item.html?mode=lost|found`.
 
 Bottom tab bar (right → left): בית · חיפוש ומאגר · (+) דיווח חדש · התאמות · הדיווחים שלי.
 
@@ -113,7 +123,7 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 
 **Git:** this folder is a git repository (`main`).
 - Commit after every meaningful change.
-- No remote is set yet. To publish, add a GitHub remote and push.
+- Remote: `github.com/yasminknani-bot/findit-ai`. Work goes on a branch and reaches `main` through a pull request.
 
 ## Conventions (all parts)
 
@@ -156,7 +166,7 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 Stage 0 of `docs/mvp-plan.md` fixed the issues `items-checker` had found: privacy leaks, inconsistent demo data, non-existent Tailwind classes, radius and color drift, the duplicated config, English headers, the broken logo, gendered copy, emoji, gradient washes, `alert()`, `user-scalable=no`, the redundant FAB, `data-alt`, and touch targets under 44px.
 
 Still open:
-- The screens are static: buttons and filters are demo-only, and every `href` is still `#`. Stage 1 wires navigation and data.
-- `search-browse`, `matches-notifications`, `profile-settings`, login and the campus-office queue don't exist yet.
+- Card content on the home feed and my-reports is still static markup; it moves to the store in stages 2–3.
+- `search-browse`, `matches-notifications` and the campus-office queue don't exist yet.
 - The building list in `report-item.html` is generic. It waits for the real list of buildings on the Mount Scopus campus.
-- The photos and profile avatar are remote placeholder images.
+- The item photos are remote placeholder images.

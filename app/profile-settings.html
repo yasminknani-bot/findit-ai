@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — פרופיל והגדרות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/store.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center gap-space-sm">
+<button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()" type="button"><span class="material-symbols-outlined text-[24px]">arrow_forward</span></button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">פרופיל והגדרות</h1>
+</div></header>
+
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md">
+
+<!-- Who am I -->
+<section class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex items-center gap-space-md">
+<span aria-hidden="true" class="w-14 h-14 rounded-full bg-primary-fixed text-on-primary-fixed font-headline-sm text-headline-sm flex items-center justify-center shrink-0" data-avatar></span>
+<div class="flex flex-col min-w-0 gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface truncate" data-user-name></span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate text-right" data-user-email dir="ltr"></span>
+<span class="self-start inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md" id="role-chip"></span>
+</div>
+</section>
+
+<!-- Display name -->
+<form class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm" id="profile-form" novalidate>
+<label class="font-label-lg text-label-lg text-on-surface" for="displayName">שם תצוגה</label>
+<input autocomplete="nickname" class="w-full border border-input-border focus:border-primary-container bg-surface-container-lowest rounded py-3 px-3 font-body-md text-body-md focus:outline-none" id="displayName" type="text"/>
+<p class="hidden font-body-sm text-body-sm text-error" id="name-error"></p>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px] shrink-0">lock</span><span>השם לא מוצג בדיווחים ציבוריים, ולא נמסר למי שמצא או איבד חפץ.</span></p>
+<button class="self-start min-h-[44px] px-space-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg rounded shadow-sm" type="submit">שמירה</button>
+</form>
+
+<!-- Demo accounts -->
+<section aria-labelledby="switch-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-label-lg text-label-lg text-on-surface" id="switch-title">החלפת חשבון דמו</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">מעבר בין מי שאיבד, מי שמצא ומוקד האבידות, כדי לראות את שני צדי התהליך.</p>
+<div class="flex flex-col gap-space-xs" id="demo-list"></div>
+</section>
+
+<!-- Data -->
+<section aria-labelledby="data-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-label-lg text-label-lg text-on-surface" id="data-title">נתוני ההדגמה</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">הנתונים נשמרים רק בדפדפן הזה. איפוס מוחק את כל הדיווחים והחשבונות שנוצרו, ומחזיר את נתוני הדמו.</p>
+<button aria-describedby="reset-hint" class="self-start min-h-[44px] px-space-md rounded bg-surface-container text-error font-label-lg text-label-lg hover:bg-error-container transition-colors" id="reset-btn" type="button">איפוס נתוני הדמו</button>
+<p class="hidden font-body-sm text-body-sm text-error" id="reset-hint" role="status"></p>
+</section>
+
+<button class="w-full min-h-[48px] flex items-center justify-center gap-space-xs rounded bg-surface-container-high text-on-surface font-label-lg text-label-lg hover:bg-surface-container-highest" id="logout-btn" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">logout</span><span>יציאה מהחשבון</span></button>
+
+</main>
+<script>
+(function () {
+  const store = FindIt.store;
+  const me = store.auth.currentUser();
+  if (!me) return; // ui.js already redirected to login
+
+  const ROLE = { student: 'חשבון סטודנט', campus_office: 'מוקד האבידות בקמפוס' };
+  document.getElementById('role-chip').textContent = ROLE[me.role] || me.role;
+
+  const form = document.getElementById('profile-form');
+  const nameInput = document.getElementById('displayName');
+  const nameError = document.getElementById('name-error');
+  nameInput.value = me.displayName;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const res = store.auth.updateProfile({ displayName: nameInput.value });
+    nameError.textContent = res.ok ? '' : res.errors.displayName || res.errors.form;
+    nameError.classList.toggle('hidden', res.ok);
+    nameInput.setAttribute('aria-invalid', res.ok ? 'false' : 'true');
+    if (!res.ok) { nameInput.focus(); return; }
+    document.querySelectorAll('[data-user-name]').forEach(el => el.textContent = res.user.displayName);
+    document.querySelectorAll('[data-avatar]').forEach(el => el.textContent = FindIt.initials(res.user.displayName));
+    FindIt.toast('השם נשמר.');
+  });
+
+  const list = document.getElementById('demo-list');
+  store.auth.listDemoUsers().forEach(u => {
+    const current = u.id === me.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.disabled = current;
+    btn.className = 'w-full min-h-[48px] flex items-center justify-between gap-space-sm text-right rounded px-space-md py-2 font-label-lg text-label-lg '
+      + (current ? 'bg-primary-fixed text-on-primary-fixed' : 'bg-surface-container text-on-surface hover:bg-surface-container-high');
+    btn.innerHTML = '<span></span><span class="font-label-md text-label-md"></span>';
+    btn.firstChild.textContent = u.displayName.replace(/^דמו:\s*/, '');
+    btn.lastChild.textContent = current ? 'מחובר עכשיו' : 'מעבר';
+    btn.addEventListener('click', () => { if (store.auth.switchDemoUser(u.id).ok) location.replace('home-feed.html'); });
+    list.appendChild(btn);
+  });
+
+  // Two-step reset instead of a blocking confirm() dialog
+  const resetBtn = document.getElementById('reset-btn');
+  const resetHint = document.getElementById('reset-hint');
+  let armed = false;
+  resetBtn.addEventListener('click', () => {
+    if (!armed) {
+      armed = true;
+      resetBtn.textContent = 'כן, לאפס עכשיו';
+      resetBtn.classList.add('bg-error', 'text-on-error');
+      resetHint.textContent = 'לחיצה נוספת תמחק את כל מה שנוצר בדפדפן הזה.';
+      resetHint.classList.remove('hidden');
+      setTimeout(() => {
+        if (!armed) return;
+        armed = false;
+        resetBtn.textContent = 'איפוס נתוני הדמו';
+        resetBtn.classList.remove('bg-error', 'text-on-error');
+        resetHint.classList.add('hidden');
+      }, 6000);
+      return;
+    }
+    store.resetDemo();
+    location.replace(store.auth.currentUser() ? 'home-feed.html' : 'login.html');
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    store.auth.logout();
+    location.replace('login.html');
+  });
+})();
+</script>
+</body></html>
