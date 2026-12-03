@@ -64,7 +64,7 @@
   function actionPanel(m) {
     const box = (icon, title, body, cls) => '<section class="rounded-md p-space-md flex flex-col gap-space-sm ' + (cls || 'bg-surface-container-lowest border border-hairline shadow-sm') + '">'
       + '<h2 class="font-headline-sm text-headline-sm flex items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-primary">' + icon + '</span>' + title + '</h2>' + body + '</section>';
-    const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים רק לכם ולצד השני בהתאמה):</p><p class="font-body-md text-body-md">' + m.claimDetails.map(R.esc).join('</p><p class="font-body-md text-body-md">') + '</p></div>' : '';
+    const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים לכם ולצד השני, ובמחלוקת גם למוקד האבידות):</p><p class="font-body-md text-body-md">' + m.claimDetails.map(R.esc).join('</p><p class="font-body-md text-body-md">') + '</p></div>' : '';
     if (m.status === 'suspended') return box('pause_circle', 'התהליך מושהה', '<p class="font-body-md text-body-md text-on-surface-variant">כמה אנשים טוענים לבעלות על החפץ. מוקד האבידות והמציאות בקמפוס בודק את הפרטים, ותקבלו התראה עם ההחלטה.' + (m.role === 'finder' ? ' עד אז אין למסור את החפץ למי שטוען לבעלות.' : '') + '</p>' + sent);
 
     if (m.status === 'returned') return box('task_alt', 'החפץ הוחזר לבעליו', '<p class="font-body-md text-body-md">התהליך הסתיים, ושני הדיווחים נסגרו.</p>', 'bg-emerald-100 text-emerald-700');
@@ -82,7 +82,7 @@
           + (secret ? '<p class="font-body-sm text-body-sm text-on-surface-variant">מילאנו לפי הסימן הסודי מהדיווח שלכם. אפשר לערוך.</p>' : '')
           + '<p class="hidden font-body-sm text-body-sm text-error" id="details-error"></p>'
           + '<button class="' + R.BTN.primary + '" type="submit">שליחת הפרטים לבדיקה</button></form>'
-          + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>הפרטים לא מתפרסמים. רק מי שמצא את החפץ רואה אותם.</p>');
+          + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>הפרטים לא מתפרסמים. רואה אותם רק מי שמצא את החפץ, ובמחלוקת גם מוקד האבידות בקמפוס.</p>');
       }
       if (m.status === 'claimed') return box('hourglass_top', 'ממתינים לבדיקת המוצא', '<p class="font-body-md text-body-md text-on-surface-variant">תקבלו התראה כשהפרטים ייבדקו.</p>' + sent);
       if (m.status === 'approved') return box('verified', 'הפרטים אושרו, תאמו החזרה',
