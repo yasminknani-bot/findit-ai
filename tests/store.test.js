@@ -87,7 +87,7 @@ test('full flow: found report -> match -> claim -> approve -> returned', () => {
   assert.ok(!store.reports.listPublic().some((r) => r.id === lost.report.id), 'returned items leave search');
 });
 
-test('rejected claim puts the reports back and blocks a second claim', () => {
+test('rejected claim puts the reports back; more details are allowed, up to three rejections', () => {
   const { store } = freshStore();
   store.auth.switchDemoUser('u-lost');
   const m = store.matches.listMine()[0];
@@ -96,8 +96,34 @@ test('rejected claim puts the reports back and blocks a second claim', () => {
   assert.ok(store.matches.review(m.id, false).ok);
   assert.equal(store.reports.get('r-headphones-found').status, 'found');
   store.auth.switchDemoUser('u-lost');
-  assert.equal(store.matches.claim(m.id, 'שוב').ok, false);
   assert.equal(store.reports.get('r-headphones-lost').status, 'lost');
+  assert.equal(store.matches.get(m.id).attemptsLeft, 2);
+  for (const details of ['ניסיון שני', 'ניסיון שלישי']) {
+    store.auth.switchDemoUser('u-lost');
+    assert.ok(store.matches.claim(m.id, details).ok);
+    assert.equal(store.matches.claim(m.id, 'כפול').ok, false, 'one pending claim at a time');
+    store.auth.switchDemoUser('u-found');
+    assert.ok(store.matches.review(m.id, false).ok);
+  }
+  store.auth.switchDemoUser('u-lost');
+  assert.equal(store.matches.get(m.id).canRetry, false);
+  assert.equal(store.matches.claim(m.id, 'רביעי').ok, false);
+});
+
+test('a retry after rejection can be approved; a closed report blocks it', () => {
+  const { store } = freshStore();
+  const as = (id) => store.auth.switchDemoUser(id);
+  as('u-lost');
+  const id = store.matches.listMine()[0].id;
+  store.matches.claim(id, 'לא מדויק');
+  as('u-found'); store.matches.review(id, false);
+  as('u-lost'); store.matches.claim(id, 'מדבקת כוכב');
+  as('u-found');
+  assert.deepEqual(store.matches.get(id).claimDetails, ['לא מדויק', 'מדבקת כוכב']);
+  store.matches.review(id, false);
+  store.reports.close('r-headphones-found');
+  as('u-lost');
+  assert.equal(store.matches.claim(id, 'שוב').ok, false);
 });
 
 test('closing a report closes its matches; own reports never match each other', () => {

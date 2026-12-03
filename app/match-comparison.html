@@ -49,11 +49,11 @@
     if (m.status === 'closed') return box('block', 'ההתאמה נסגרה', '<p class="font-body-md text-body-md text-on-surface-variant">אחד הדיווחים נסגר, או שהחפץ כבר הוחזר בהתאמה אחרת.</p>');
 
     if (m.role === 'owner') {
-      if (m.status === 'possible' || m.status === 'more_info') {
-        const more = m.status === 'more_info';
+      if (m.status === 'possible' || m.status === 'more_info' || m.canRetry) {
+        const more = m.status !== 'possible';
         const secret = more ? '' : store.reports.getMySecret(m.lost.id) || '';
-        return box('fingerprint', more ? 'נדרשים פרטים נוספים' : 'ייתכן שזה החפץ שלכם?',
-          '<p class="font-body-md text-body-md text-on-surface-variant">' + (more ? 'יותר מאדם אחד ביקש את החפץ. מסרו פרט מזהה נוסף שעוד לא כתבתם, כדי שהמוצא יוכל להכריע.' : 'מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.') + '</p>'
+        return box('fingerprint', m.canRetry ? 'הפרטים לא תאמו' : more ? 'נדרשים פרטים נוספים' : 'ייתכן שזה החפץ שלכם?',
+          '<p class="font-body-md text-body-md text-on-surface-variant">' + (m.canRetry ? 'מי שמצא את החפץ סימן שהפרטים לא תואמים. אם החפץ שלכם, אפשר למסור פרטים מזהים אחרים. ניסיונות שנשארו: ' + m.attemptsLeft + '.' : more ? 'יותר מאדם אחד ביקש את החפץ. מסרו פרט מזהה נוסף שעוד לא כתבתם, כדי שהמוצא יוכל להכריע.' : 'מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.') + '</p>'
           + (more ? sent : '')
           + '<form class="flex flex-col gap-space-xs" id="claim-form" novalidate><label class="font-label-lg text-label-lg" for="details">סימנים מזהים</label>'
           + '<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="details" placeholder="למשל: מדבקה קטנה על הקשת, או השם שמופיע כשמחברים את המכשיר בבלוטות\'" rows="3">' + R.esc(secret) + '</textarea>'
@@ -66,7 +66,7 @@
       if (m.status === 'approved') return box('verified', 'המוצא אישר שהפרטים תואמים',
         '<p class="font-body-md text-body-md">תאמו איסוף באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
         + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">קיבלתי את החפץ</button>');
-      if (m.status === 'rejected') return box('block', 'הפרטים לא תאמו', '<p class="font-body-md text-body-md text-on-surface-variant">מי שמצא את החפץ סימן שהפרטים לא תואמים. הדיווח שלכם נשאר פתוח, ונודיע לכם על התאמות נוספות.</p>' + sent);
+      if (m.status === 'rejected') return box('block', 'הפרטים לא תאמו', '<p class="font-body-md text-body-md text-on-surface-variant">הבקשה לא אושרה. הדיווח שלכם נשאר פתוח, ונודיע לכם על התאמות נוספות. לבירור אפשר לפנות למוקד האבידות בקמפוס.</p>' + sent);
     } else {
       if (m.status === 'possible') return box('hourglass_empty', 'ממתינים לפרטים מזהים', '<p class="font-body-md text-body-md text-on-surface-variant">אם מי שאיבד את החפץ יבקש אותו, הוא ימסור פרטים מזהים ותתבקשו לבדוק אותם. בינתיים אין צורך לעשות כלום.</p>');
       if (m.status === 'more_info') return box('hourglass_top', 'ממתינים לפרטים נוספים', '<p class="font-body-md text-body-md text-on-surface-variant">ביקשנו ממי שטוען לבעלות פרטים נוספים. אל תמסרו את החפץ בינתיים.</p>' + sent + (m.contested ? dispute(m) : '')
@@ -78,7 +78,7 @@
       if (m.status === 'approved') return box('handshake', 'תאמו את ההחזרה',
         '<p class="font-body-md text-body-md">מסרו את החפץ באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
         + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">החפץ נמסר לבעלים</button>');
-      if (m.status === 'rejected') return box('block', 'סימנתם שהפרטים לא תואמים', '<p class="font-body-md text-body-md text-on-surface-variant">הדיווח שלכם נשאר פתוח להתאמות נוספות.</p>' + sent);
+      if (m.status === 'rejected') return box('block', 'סימנתם שהפרטים לא תואמים', '<p class="font-body-md text-body-md text-on-surface-variant">הדיווח שלכם נשאר פתוח להתאמות נוספות.' + (m.canRetry ? ' אם יימסרו פרטים אחרים, תקבלו התראה.' : '') + '</p>' + sent);
     }
     return '';
   }

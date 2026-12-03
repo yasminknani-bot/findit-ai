@@ -19,6 +19,7 @@
   /* a match with a claim on it; more than one claimant on the same found item is a dispute */
   var LIVE_CLAIM = ['claimed', 'more_info', 'approved', 'suspended'];
   var ACTIVE_MATCH = ['possible'].concat(LIVE_CLAIM);
+  var MAX_REJECTIONS = 3; /* limits guessing of identifying details */
   var DONE_REPORT = ['returned', 'closed'];
 
   var TEXT = {
@@ -26,7 +27,7 @@
     matchFound: 'דיווח "אבד" עשוי להתאים לחפץ שמצאתם. אם מי שאיבד ימסור פרטים מזהים, תתבקשו לבדוק אותם.',
     claim: 'מי שאיבד מסר פרטים מזהים עבור חפץ שמצאתם. בדקו אם הם תואמים.',
     approved: 'המוצא אישר שהפרטים המזהים תואמים. תאמו את ההחזרה באחת מנקודות ההחזרה הבטוחות בקמפוס.',
-    rejected: 'המוצא סימן שהפרטים המזהים לא תואמים לחפץ הזה.',
+    rejected: 'המוצא סימן שהפרטים המזהים לא תואמים לחפץ הזה. אם נשארו ניסיונות, אפשר למסור פרטים אחרים.',
     moreInfo: 'יותר מאדם אחד ביקש את החפץ. כדי להמשיך, מסרו פרטים מזהים נוספים.',
     disputeFinder: 'כמה אנשים טוענים לבעלות על חפץ שמצאתם. ביקשנו מהם פרטים נוספים. אל תמסרו את החפץ עד סיום הבדיקה.',
     suspended: 'תהליך ההחזרה הושהה, והטיפול עבר למוקד האבידות והמציאות בקמפוס.',
@@ -324,6 +325,7 @@
         lost: project(find('reports', m.lostId), user), found: project(find('reports', m.foundId), user),
         /* only the two participants reach this point, so the claim details stay between them */
         claim: claim ? { status: claim.status, details: claim.details, createdAt: claim.createdAt, reviewedAt: claim.reviewedAt || null } : null,
+        canRetry: canRetry(m), attemptsLeft: attemptsLeft(m),
         claimDetails: claims.map(function (c) { return c.details; }),
         contested: LIVE_CLAIM.indexOf(m.status) >= 0 && isContested(m.foundId),
         /* for the finder: every claimant answered, so the claims can be compared */
@@ -356,6 +358,17 @@
     function isContested(foundId) {
       var live = liveOn(foundId);
       return live.some(function (m) { return lostOwner(m) !== lostOwner(live[0]); });
+    }
+    function attemptsLeft(m) {
+      return m.final ? 0 : Math.max(0, MAX_REJECTIONS - (m.rejections || (m.status === 'rejected' ? 1 : 0)));
+    }
+    /* after a rejection: more details are welcome while attempts remain, the reports are open
+       and nobody else was approved for the item */
+    function canRetry(m) {
+      return m.status === 'rejected' && attemptsLeft(m) > 0
+        && DONE_REPORT.indexOf(find('reports', m.lostId).status) < 0
+        && DONE_REPORT.indexOf(find('reports', m.foundId).status) < 0
+        && !rivals(m).some(function (o) { return o.status === 'approved'; });
     }
     function waitingFor(m) { return rivals(m).filter(function (o) { return o.status !== 'claimed'; }); }
     function hasExtra(m) { return claimsOf(m.id).some(function (c) { return c.extra; }); }
@@ -394,7 +407,8 @@
     function submitClaim(matchId, details) {
       var user = me(), m = find('matches', matchId);
       if (roleIn(m, user) !== 'owner') return { ok: false, errors: { form: 'רק מי שדיווח על האובדן יכול לבקש את החפץ.' } };
-      if (m.status !== 'possible' && m.status !== 'more_info') return { ok: false, errors: { form: 'כבר נשלחה בקשה להתאמה הזו.' } };
+      if (m.status === 'rejected' && !canRetry(m)) return { ok: false, errors: { form: 'אי אפשר למסור פרטים נוספים להתאמה הזו. לבירור אפשר לפנות למוקד האבידות בקמפוס.' } };
+      if (['possible', 'more_info', 'rejected'].indexOf(m.status) < 0) return { ok: false, errors: { form: 'כבר נשלחה בקשה להתאמה הזו.' } };
       var text = String(details || '').trim();
       if (text.length < 3) return { ok: false, errors: { details: 'כתבו לפחות פרט מזהה אחד שלא מופיע בדיווח.' } };
       var claims = all('claims');
@@ -424,7 +438,7 @@
       }
       var others = approve ? rivals(m) : [];
       settleClaims(matchId, approve ? 'approved' : 'rejected');
-      setMatch(m, { status: approve ? 'approved' : 'rejected' });
+      setMatch(m, approve ? { status: 'approved' } : { status: 'rejected', rejections: (m.rejections || 0) + 1 });
       others.forEach(function (o) { rejectFinal(o, TEXT.otherApproved); });
       notify(lostOwner(m), approve ? 'claim_approved' : 'claim_rejected', matchId, approve ? TEXT.approved : TEXT.rejected);
       return { ok: true, match: getMatch(matchId) };
