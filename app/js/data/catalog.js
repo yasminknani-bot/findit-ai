@@ -60,6 +60,7 @@
     category: function (id) { return byId(categories, id); },
     color: function (id) { return byId(colors, id); },
     building: function (id) { return byId(buildings, id); },
+    handoffSpot: function (id) { return byId(handoffSpots, id); },
     pilotBuilding: function () { return buildings.filter(function (b) { return b.pilot; })[0] || null; }
   };
 });

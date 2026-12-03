@@ -81,6 +81,28 @@ test('full flow: found report -> match -> claim -> approve -> returned', () => {
 
   store.auth.switchDemoUser('u-lost');
   assert.ok(store.notifications.listMine().some((n) => n.kind === 'claim_approved'));
+  // both sides agree on a spot and time, then both confirm
+  const when = { spotId: 'security-library', date: day(-2), time: '12:00' };
+  assert.equal(store.matches.markReturned(matchId).ok, false, 'nothing was scheduled yet');
+  assert.deepEqual(Object.keys(store.matches.proposeHandoff(matchId, {}).errors).sort(), ['spotId', 'when']);
+  assert.ok(store.matches.proposeHandoff(matchId, { ...when, date: day(2) }).errors.when, 'past date');
+  assert.ok(store.matches.proposeHandoff(matchId, when).ok);
+  assert.equal(store.matches.acceptHandoff(matchId).ok, false, 'cannot accept your own proposal');
+  store.auth.switchDemoUser('u-office');
+  assert.equal(store.matches.proposeHandoff(matchId, when).ok, false);
+  store.auth.switchDemoUser('u-found');
+  assert.ok(store.matches.acceptHandoff(matchId).ok);
+  assert.ok(store.matches.markReturned(matchId).ok);
+  assert.equal(store.matches.markReturned(matchId).ok, false, 'one side cannot confirm twice');
+  assert.equal(store.reports.get('r-wallet-found').status, 'verifying');
+  // a new proposal clears a confirmation the other side disagrees with
+  store.auth.switchDemoUser('u-lost');
+  assert.ok(store.matches.proposeHandoff(matchId, { ...when, time: '14:00' }).ok);
+  assert.deepEqual(store.matches.get(matchId).confirmed, []);
+  store.auth.switchDemoUser('u-found');
+  store.matches.acceptHandoff(matchId);
+  assert.ok(store.matches.markReturned(matchId).ok);
+  store.auth.switchDemoUser('u-lost');
   assert.ok(store.matches.markReturned(matchId).ok);
   assert.equal(store.reports.get(lost.report.id).status, 'returned');
   assert.equal(store.reports.get('r-wallet-found').status, 'returned');

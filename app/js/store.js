@@ -35,6 +35,9 @@
     officeApproved: 'מוקד האבידות בדק את הפרטים ואישר את הבקשה. אפשר לתאם החזרה.',
     officeRejected: 'מוקד האבידות בדק את הפרטים ולא אישר את הבקשה. לבירור אפשר לפנות למוקד.',
     otherApproved: 'אחרי בדיקת הפרטים אושרה בקשה אחרת לחפץ הזה. לבירור אפשר לפנות למוקד האבידות בקמפוס.',
+    handoffProposed: 'הצד השני הציע מקום ומועד להחזרת החפץ. אשרו או הציעו מועד אחר.',
+    handoffAgreed: 'מקום ומועד ההחזרה אושרו.',
+    confirmReturn: 'הצד השני סימן שהחפץ הוחזר. אשרו גם אתם כדי לסיים את התהליך.',
     returned: 'החפץ סומן כ"הוחזר לבעליו". תודה שעזרתם!'
   };
 
@@ -325,6 +328,7 @@
         lost: project(find('reports', m.lostId), user), found: project(find('reports', m.foundId), user),
         /* only the two participants reach this point, so the claim details stay between them */
         claim: claim ? { status: claim.status, details: claim.details, createdAt: claim.createdAt, reviewedAt: claim.reviewedAt || null } : null,
+        handoff: m.handoff || null, confirmed: Object.keys(m.confirmed || {}),
         canRetry: canRetry(m), attemptsLeft: attemptsLeft(m),
         claimDetails: claims.map(function (c) { return c.details; }),
         contested: LIVE_CLAIM.indexOf(m.status) >= 0 && isContested(m.foundId),
@@ -398,7 +402,7 @@
         var next = hasExtra(m) ? 'claimed' : 'more_info';
         if (m.status === next) return;
         changed = true;
-        setMatch(m, { status: next });
+        setMatch(m, { status: next, handoff: null, confirmed: null });
         if (next === 'more_info') notify(lostOwner(m), 'more_info', m.id, TEXT.moreInfo);
       });
       return changed;
@@ -409,6 +413,9 @@
       if (roleIn(m, user) !== 'owner') return { ok: false, errors: { form: 'רק מי שדיווח על האובדן יכול לבקש את החפץ.' } };
       if (m.status === 'rejected' && !canRetry(m)) return { ok: false, errors: { form: 'אי אפשר למסור פרטים נוספים להתאמה הזו. לבירור אפשר לפנות למוקד האבידות בקמפוס.' } };
       if (['possible', 'more_info', 'rejected'].indexOf(m.status) < 0) return { ok: false, errors: { form: 'כבר נשלחה בקשה להתאמה הזו.' } };
+      if (rivals(m).some(function (o) { return o.confirmed; })) {
+        return { ok: false, errors: { form: 'החזרת החפץ כבר בשלב האישור הסופי. לבירור אפשר לפנות למוקד האבידות בקמפוס.' } };
+      }
       var text = String(details || '').trim();
       if (text.length < 3) return { ok: false, errors: { details: 'כתבו לפחות פרט מזהה אחד שלא מופיע בדיווח.' } };
       var claims = all('claims');
@@ -497,12 +504,50 @@
       return { ok: true };
     }
 
+    /* ---------- return: agree on a safe spot and time, then both sides confirm ---------- */
+    function otherSide(m, role) { return role === 'owner' ? finderOf(m) : lostOwner(m); }
+    /* input: { spotId, date: YYYY-MM-DD, time: HH:MM }. A new proposal replaces the previous one. */
+    function proposeHandoff(matchId, input) {
+      var m = find('matches', matchId), role = roleIn(m, me());
+      if (!role || m.status !== 'approved') return { ok: false, errors: { form: 'אפשר לתאם החזרה רק אחרי שהפרטים אושרו.' } };
+      var e = {};
+      var at = /^\d{4}-\d{2}-\d{2}$/.test(input.date || '') && /^\d{2}:\d{2}$/.test(input.time || '')
+        ? Date.parse(input.date + 'T' + input.time) : NaN;
+      if (!catalog.handoffSpot(input.spotId)) e.spotId = 'בחרו נקודת החזרה.';
+      if (isNaN(at)) e.when = 'בחרו תאריך ושעה.';
+      else if (at <= now()) e.when = 'בחרו מועד עתידי.';
+      if (Object.keys(e).length) return { ok: false, errors: e };
+      update('matches', matchId, { confirmed: null,
+        handoff: { spotId: input.spotId, date: input.date, time: input.time, by: role, status: 'proposed' } });
+      notify(otherSide(m, role), 'handoff', matchId, TEXT.handoffProposed);
+      return { ok: true, match: getMatch(matchId) };
+    }
+    function acceptHandoff(matchId) {
+      var m = find('matches', matchId), role = roleIn(m, me());
+      if (!role || m.status !== 'approved' || !m.handoff || m.handoff.status !== 'proposed' || m.handoff.by === role) {
+        return { ok: false, errors: { form: 'אין הצעה שממתינה לאישור שלכם.' } };
+      }
+      update('matches', matchId, { handoff: Object.assign({}, m.handoff, { status: 'agreed', agreedAt: nowIso() }) });
+      notify(otherSide(m, role), 'handoff', matchId, TEXT.handoffAgreed);
+      return { ok: true, match: getMatch(matchId) };
+    }
+
+    /* The first confirmation waits for the other side; the second one closes the case. */
     function markReturned(matchId) {
       var user = me(), m = find('matches', matchId), role = roleIn(m, user);
       if (!role) return { ok: false, errors: { form: 'אין גישה להתאמה הזו.' } };
       if (m.status !== 'approved') return { ok: false, errors: { form: 'אפשר לסמן החזרה רק אחרי שהמוצא אישר את הפרטים.' } };
+      if (!m.handoff || m.handoff.status !== 'agreed') return { ok: false, errors: { form: 'קודם תאמו מקום ומועד להחזרה.' } };
+      var confirmed = Object.assign({}, m.confirmed);
+      if (confirmed[role]) return { ok: false, errors: { form: 'כבר אישרתם. ממתינים לאישור הצד השני.' } };
       var t = nowIso();
-      update('matches', matchId, { status: 'returned' });
+      confirmed[role] = t;
+      if (!confirmed.owner || !confirmed.finder) {
+        update('matches', matchId, { confirmed: confirmed });
+        notify(otherSide(m, role), 'handoff', matchId, TEXT.confirmReturn);
+        return { ok: true, match: getMatch(matchId) };
+      }
+      update('matches', matchId, { status: 'returned', confirmed: confirmed });
       [m.lostId, m.foundId].forEach(function (id) { update('reports', id, { status: 'returned', returnedAt: t, updatedAt: t }); });
       /* the item is back: any other open match on either report is closed */
       all('matches').forEach(function (o) {
@@ -539,7 +584,8 @@
       reports: { listPublic: listPublic, listMine: listMine, get: getReport, getMySecret: getMySecret,
         create: createReport, close: closeReport },
       matches: { listMine: listMyMatches, get: getMatch, forReport: matchesForReport,
-        claim: submitClaim, review: reviewClaim, suspend: suspendDispute, markReturned: markReturned },
+        claim: submitClaim, review: reviewClaim, suspend: suspendDispute,
+        proposeHandoff: proposeHandoff, acceptHandoff: acceptHandoff, markReturned: markReturned },
       disputes: { list: listDisputes, resolve: resolveDispute },
       notifications: { listMine: myNotifications, unreadCount: unreadCount, markRead: markRead }
     };

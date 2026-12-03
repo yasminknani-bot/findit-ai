@@ -37,7 +37,7 @@
       + '</a>';
   }).join('') : R.emptyState('auto_awesome', 'עוד אין התאמות', 'כשיתפרסם דיווח שמתאים לאחד הדיווחים שלכם, הוא יופיע כאן.');
 
-  const ICON = { match: 'auto_awesome', claim: 'fingerprint', claim_approved: 'verified', claim_rejected: 'block', returned: 'task_alt', more_info: 'fingerprint', suspended: 'pause_circle', dispute: 'gavel', system: 'info' };
+  const ICON = { match: 'auto_awesome', claim: 'fingerprint', claim_approved: 'verified', claim_rejected: 'block', returned: 'task_alt', more_info: 'fingerprint', handoff: 'handshake', suspended: 'pause_circle', dispute: 'gavel', system: 'info' };
   const notes = store.notifications.listMine();
   $('notifications').innerHTML = notes.length ? notes.map(n => {
     const unread = !n.readAt;

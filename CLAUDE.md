@@ -113,7 +113,7 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 | `report-item.html` | New report | Lost/found, agent autofill, form, photo (downscaled), secret mark, result with matches |
 | `my-reports.html` | My reports | Status filters, best-match link, two-step close, owner-only secret |
 | `matches-notifications.html` | Matches & notifications | My matches by score; notifications (marked read on open) |
-| `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / returned, stepper |
+| `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / retry (3 rejections) / hand-off spot and time / both sides confirm, stepper |
 | `campus-office.html` | Suspended cases | Office role only: compare claims, approve one or none. No names |
 | `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out |
 

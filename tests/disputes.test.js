@@ -88,3 +88,19 @@ test('a late claim joins the case; the office can reject everyone', () => {
   assert.equal(store.reports.get('r-headphones-found').status, 'found');
 });
 
+
+test('a new claimant cancels an agreed hand-off, but not one already being confirmed', () => {
+  const when = { spotId: 'security-gate', date: day(-2), time: '12:00' };
+  for (const confirmed of [false, true]) {
+    const { store, as, a, b } = disputedHeadphones();
+    as('u-lost'); store.matches.claim(a, 'מדבקת כוכב');
+    as('u-found'); store.matches.review(a, true); store.matches.proposeHandoff(a, when);
+    as('u-lost'); store.matches.acceptHandoff(a);
+    if (confirmed) store.matches.markReturned(a);
+    as('u-lost2');
+    assert.equal(store.matches.claim(b, 'שריטה').ok, !confirmed);
+    as('u-lost');
+    assert.equal(store.matches.get(a).status, confirmed ? 'approved' : 'more_info');
+    if (!confirmed) assert.equal(store.matches.get(a).handoff, null);
+  }
+});
