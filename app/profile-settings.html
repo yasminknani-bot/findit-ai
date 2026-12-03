@@ -27,6 +27,9 @@
 <button class="self-start min-h-[44px] px-space-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg rounded shadow-sm" type="submit">שמירה</button>
 </form>
 
+<!-- Campus office only -->
+<a class="hidden min-h-[48px] items-center gap-space-sm rounded-md bg-primary text-on-primary px-space-md font-label-lg text-label-lg" data-path="campus-office" href="#" id="office-link"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">gavel</span><span>מקרים מושהים (<span id="office-count"></span>)</span></a>
+
 <!-- Demo accounts -->
 <section aria-labelledby="switch-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
 <h2 class="font-label-lg text-label-lg text-on-surface" id="switch-title">החלפת חשבון דמו</h2>
@@ -53,6 +56,11 @@
 
   const ROLE = { student: 'חשבון סטודנט', campus_office: 'מוקד האבידות בקמפוס' };
   document.getElementById('role-chip').textContent = ROLE[me.role] || me.role;
+
+  if (me.role === 'campus_office') {
+    document.getElementById('office-count').textContent = store.disputes.list().length;
+    document.getElementById('office-link').classList.replace('hidden', 'flex');
+  }
 
   const form = document.getElementById('profile-form');
   const nameInput = document.getElementById('displayName');

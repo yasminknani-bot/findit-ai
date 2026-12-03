@@ -14,6 +14,7 @@
     'report-found': 'report-item.html?mode=found',
     'match-comparison': 'match-comparison.html',
     'profile-settings': 'profile-settings.html',
+    'campus-office': 'campus-office.html',
     'login': 'login.html',
     'search-browse': 'search-browse.html',
     'matches-notifications': 'matches-notifications.html'
