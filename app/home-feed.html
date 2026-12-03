@@ -68,7 +68,7 @@
   document.getElementById('campus-name').textContent = catalog.campus;
 
   // Most relevant active match for me (either side)
-  const active = store.matches.listMine().filter(m => ['possible', 'claimed', 'approved'].includes(m.status));
+  const active = store.matches.listMine().filter(m => ['possible', 'claimed', 'more_info', 'approved'].includes(m.status));
   if (active.length) {
     const m = active[0];
     const mine = m.role === 'owner' ? m.lost : m.found;

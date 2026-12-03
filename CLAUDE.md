@@ -29,6 +29,7 @@ app/                      the MVP (open app/index.html)
   my-reports.html         my reports
   matches-notifications.html  matches and notifications
   match-comparison.html   one match + ownership verification (?id=...)
+  campus-office.html      suspended ownership disputes (campus_office role only)
   profile-settings.html   profile, switch demo account, reset, log out
   assets/
     tailwind-config.js    Tailwind tokens from DESIGN.md (shared by every screen)
@@ -47,6 +48,7 @@ tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
   match.test.js           scoring rules
   agent.test.js           agent parsing
+  disputes.test.js        several claimants, campus office
   store.test.js           auth, privacy, full report -> match -> claim -> returned flow
 sites/v1-clean/project/        canvas.json + Main.dc.html  (marketing site, version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
@@ -73,7 +75,7 @@ start app\index.html
 
 macOS: `open app/index.html`. Linux: `xdg-open app/index.html`. Or double-click `app/index.html`.
 
-The login screen opens first. One-click demo accounts: "מי שאיבד", "מי שמצא", "מוקד האבידות" (`lost@demo.findit`, `found@demo.findit`, `office@demo.findit`, password `demo1234`). Demo data can be reset in profile settings.
+The login screen opens first. One-click demo accounts: "מי שאיבד", "מי שמצא", "טוען נוסף", "מוקד האבידות" (`lost@demo.findit`, `found@demo.findit`, `lost2@demo.findit`, `office@demo.findit`, password `demo1234`). Demo data can be reset in profile settings.
 
 ### Run the tests
 
@@ -83,7 +85,7 @@ Needs Node.js 21 or newer (Node expands the glob itself, so the same command wor
 node --test tests/*.test.js
 ```
 
-21 tests: scoring rules, the agent, and the store (auth, privacy, search, and the full report → match → claim → approve → returned flow). They run in Node with an in-memory storage and a fixed clock; no browser needed.
+Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and the full report → match → claim → approve → returned flow). They run in Node with an in-memory storage and a fixed clock; no browser needed.
 
 ### Where to change what
 
@@ -111,16 +113,17 @@ node --test tests/*.test.js
 | `report-item.html` | New report | Lost/found, agent autofill, form, photo (downscaled), secret mark, result with matches |
 | `my-reports.html` | My reports | Status filters, best-match link, two-step close, owner-only secret |
 | `matches-notifications.html` | Matches & notifications | My matches by score; notifications (marked read on open) |
-| `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / returned, stepper |
+| `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / retry (3 rejections) / hand-off spot and time / both sides confirm, stepper |
+| `campus-office.html` | Suspended cases | Office role only: compare claims, approve one or none. No names |
 | `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out |
 
 ### How it fits together
 
 - Every screen loads, in order: Rubik + Material Symbols, `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/match.js`, `js/agent.js`, `js/store.js`, `js/render.js`, `assets/ui.js`. Don't inline the Tailwind config. Use `FindIt.toast()` instead of `alert()`.
 - JS files are classic scripts (so `file://` works) that attach to `window.FindIt` and also export for Node tests.
-- Screens read and write only through `FindIt.store`. Public reads have no `ownerId` and no secrets; a match opens only for its two participants; claim details are seen only by them.
+- Screens read and write only through `FindIt.store`. Public reads have no `ownerId` and no secrets; a match opens only for its two participants; claim details are seen only by them, and by the campus office after the finder suspends a dispute.
 - `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
-- Statuses: report `lost` / `found` / `possible_match` / `verifying` / `returned` / `closed`; match `possible` / `claimed` / `approved` / `rejected` / `returned` / `closed`.
+- Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
 - Seed data is rebuilt when `SCHEMA_VERSION` in `store.js` changes. Matches are computed by `match.js`, not seeded.
 
 Bottom tab bar (right → left): בית · חיפוש ומאגר · (+) דיווח חדש · התאמות · הדיווחים שלי.
@@ -232,5 +235,5 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 - Data lives in one browser (`localStorage`): two phones don't see each other's reports. A real pilot needs a server adapter (see `docs/mvp-plan.md`).
 - Login is a demo: SHA-256 with salt in the browser, not secure. Privacy rules are enforced in `store.js`, not by a server.
 - Buildings and hand-off spots in `js/data/catalog.js` are placeholders until the real Mount Scopus list arrives.
-- Not built: campus-office queue, 30-day archive, editing a report, satisfaction survey.
+- Not built: 30-day archive, editing a report, satisfaction survey.
 - Photos are stored as downscaled data URLs; many photos can fill `localStorage` (the form shows an error).

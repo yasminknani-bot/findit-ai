@@ -2,7 +2,8 @@
    Privacy rules:
    - Public reads return a projection with no ownerId and no secret identifiers.
    - A match is visible only to its two participants (lost owner, finder).
-   - Ownership details in a claim are visible only to the claimant and the finder.
+   - Ownership details in a claim are visible only to the claimant and the finder, and to the
+     campus office only after the finder passes a dispute to it (no names, emails or owner ids).
    In the localStorage MVP this is a convention, not real enforcement (all data is in the
    browser). Real enforcement arrives with a server adapter (docs/mvp-plan.md). */
 (function (root, factory) {
@@ -11,11 +12,14 @@
   root.FindIt = root.FindIt || {};
   root.FindIt.createStore = api.createStore;
 })(typeof window !== 'undefined' ? window : globalThis, function (root) {
-  var SCHEMA_VERSION = 2;
+  var SCHEMA_VERSION = 3;
   var DAY = 24 * 60 * 60 * 1000;
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   var COLLECTIONS = ['users', 'reports', 'secrets', 'matches', 'claims', 'notifications'];
-  var ACTIVE_MATCH = ['possible', 'claimed', 'approved'];
+  /* a match with a claim on it; more than one claimant on the same found item is a dispute */
+  var LIVE_CLAIM = ['claimed', 'more_info', 'approved', 'suspended'];
+  var ACTIVE_MATCH = ['possible'].concat(LIVE_CLAIM);
+  var MAX_REJECTIONS = 3; /* limits guessing of identifying details */
   var DONE_REPORT = ['returned', 'closed'];
 
   var TEXT = {
@@ -23,7 +27,17 @@
     matchFound: 'דיווח "אבד" עשוי להתאים לחפץ שמצאתם. אם מי שאיבד ימסור פרטים מזהים, תתבקשו לבדוק אותם.',
     claim: 'מי שאיבד מסר פרטים מזהים עבור חפץ שמצאתם. בדקו אם הם תואמים.',
     approved: 'המוצא אישר שהפרטים המזהים תואמים. תאמו את ההחזרה באחת מנקודות ההחזרה הבטוחות בקמפוס.',
-    rejected: 'המוצא סימן שהפרטים המזהים לא תואמים לחפץ הזה.',
+    rejected: 'המוצא סימן שהפרטים המזהים לא תואמים לחפץ הזה. אם נשארו ניסיונות, אפשר למסור פרטים אחרים.',
+    moreInfo: 'יותר מאדם אחד ביקש את החפץ. כדי להמשיך, מסרו פרטים מזהים נוספים.',
+    disputeFinder: 'כמה אנשים טוענים לבעלות על חפץ שמצאתם. ביקשנו מהם פרטים נוספים. אל תמסרו את החפץ עד סיום הבדיקה.',
+    suspended: 'תהליך ההחזרה הושהה, והטיפול עבר למוקד האבידות והמציאות בקמפוס.',
+    dispute: 'מקרה חדש: כמה אנשים טוענים לבעלות על אותו חפץ, והמוצא לא הצליח להכריע.',
+    officeApproved: 'מוקד האבידות בדק את הפרטים ואישר את הבקשה. אפשר לתאם החזרה.',
+    officeRejected: 'מוקד האבידות בדק את הפרטים ולא אישר את הבקשה. לבירור אפשר לפנות למוקד.',
+    otherApproved: 'אחרי בדיקת הפרטים אושרה בקשה אחרת לחפץ הזה. לבירור אפשר לפנות למוקד האבידות בקמפוס.',
+    handoffProposed: 'הצד השני הציע מקום ומועד להחזרת החפץ. אשרו או הציעו מועד אחר.',
+    handoffAgreed: 'מקום ומועד ההחזרה אושרו.',
+    confirmReturn: 'הצד השני סימן שהחפץ הוחזר. אשרו גם אתם כדי לסיים את התהליך.',
     returned: 'החפץ סומן כ"הוחזר לבעליו". תודה שעזרתם!'
   };
 
@@ -248,7 +262,7 @@
 
     function closeReport(id) {
       var user = me(), r = find('reports', id);
-      if (!user || !r || r.ownerId !== user.id) return { ok: false };
+      if (!user || !r || r.ownerId !== user.id || r.status === 'suspended') return { ok: false };
       update('reports', id, { status: 'closed', updatedAt: nowIso() });
       all('matches').forEach(function (m) {
         if ((m.lostId === id || m.foundId === id) && ACTIVE_MATCH.indexOf(m.status) >= 0) {
@@ -266,7 +280,8 @@
       var active = all('matches').filter(function (m) {
         return (m.lostId === reportId || m.foundId === reportId) && ACTIVE_MATCH.indexOf(m.status) >= 0;
       });
-      var status = active.some(function (m) { return m.status !== 'possible'; }) ? 'verifying'
+      var status = active.some(function (m) { return m.status === 'suspended'; }) ? 'suspended'
+        : active.some(function (m) { return m.status !== 'possible'; }) ? 'verifying'
         : active.length ? 'possible_match' : r.type;
       if (status !== r.status) update('reports', reportId, { status: status, updatedAt: nowIso() });
     }
@@ -307,12 +322,19 @@
     function viewMatch(m, user) {
       var role = roleIn(m, user);
       if (!role) return null;
-      var claim = all('claims').filter(function (c) { return c.matchId === m.id; }).sort(newestFirst)[0];
+      var claims = claimsOf(m.id), claim = claims[claims.length - 1];
       return {
         id: m.id, score: m.score, breakdown: m.breakdown, status: m.status, createdAt: m.createdAt, role: role,
         lost: project(find('reports', m.lostId), user), found: project(find('reports', m.foundId), user),
         /* only the two participants reach this point, so the claim details stay between them */
-        claim: claim ? { status: claim.status, details: claim.details, createdAt: claim.createdAt, reviewedAt: claim.reviewedAt || null } : null
+        claim: claim ? { status: claim.status, details: claim.details, createdAt: claim.createdAt, reviewedAt: claim.reviewedAt || null } : null,
+        handoff: m.handoff || null, confirmed: Object.keys(m.confirmed || {}),
+        canRetry: canRetry(m), attemptsLeft: attemptsLeft(m),
+        claimDetails: claims.map(function (c) { return c.details; }),
+        contested: LIVE_CLAIM.indexOf(m.status) >= 0 && isContested(m.foundId),
+        /* for the finder: every claimant answered, so the claims can be compared */
+        canApprove: m.status === 'claimed' && !waitingFor(m).length,
+        rivalIds: role === 'finder' ? rivals(m).map(function (o) { return o.id; }) : []
       };
     }
     function listMyMatches() {
@@ -327,39 +349,205 @@
     }
 
     /* ---------- ownership verification ---------- */
+    function claimsOf(matchId) { return all('claims').filter(function (c) { return c.matchId === matchId; }); }
+    function lostOwner(m) { return find('reports', m.lostId).ownerId; }
+    function finderOf(m) { return find('reports', m.foundId).ownerId; }
+    function liveOn(foundId) {
+      return all('matches').filter(function (m) { return m.foundId === foundId && LIVE_CLAIM.indexOf(m.status) >= 0; });
+    }
+    /* live claims on the same found item by someone else */
+    function rivals(m) {
+      return liveOn(m.foundId).filter(function (o) { return lostOwner(o) !== lostOwner(m); });
+    }
+    function isContested(foundId) {
+      var live = liveOn(foundId);
+      return live.some(function (m) { return lostOwner(m) !== lostOwner(live[0]); });
+    }
+    function attemptsLeft(m) {
+      return m.final ? 0 : Math.max(0, MAX_REJECTIONS - (m.rejections || (m.status === 'rejected' ? 1 : 0)));
+    }
+    /* after a rejection: more details are welcome while attempts remain, the reports are open
+       and nobody else was approved for the item */
+    function canRetry(m) {
+      return m.status === 'rejected' && attemptsLeft(m) > 0
+        && DONE_REPORT.indexOf(find('reports', m.lostId).status) < 0
+        && DONE_REPORT.indexOf(find('reports', m.foundId).status) < 0
+        && !rivals(m).some(function (o) { return o.status === 'approved'; });
+    }
+    function waitingFor(m) { return rivals(m).filter(function (o) { return o.status !== 'claimed'; }); }
+    function hasExtra(m) { return claimsOf(m.id).some(function (c) { return c.extra; }); }
+    function setMatch(m, changes) {
+      update('matches', m.id, changes);
+      refreshStatus(m.lostId); refreshStatus(m.foundId);
+    }
+    function settleClaims(matchId, status) {
+      claimsOf(matchId).forEach(function (c) {
+        if (c.status === 'pending') update('claims', c.id, { status: status, reviewedAt: nowIso() });
+      });
+    }
+    function rejectFinal(m, text) {
+      settleClaims(m.id, 'rejected');
+      setMatch(m, { status: 'rejected', final: true });
+      notify(lostOwner(m), 'claim_rejected', m.id, text);
+    }
+    function notifyOffice(foundId) {
+      all('users').filter(function (u) { return u.role === 'campus_office'; })
+        .forEach(function (u) { notify(u.id, 'dispute', foundId, TEXT.dispute); });
+    }
+    /* Several claimants: nobody is approved until each one gave additional details.
+       An approval that was already given is taken back. */
+    function openDispute(foundId) {
+      var changed = false;
+      liveOn(foundId).forEach(function (m) {
+        var next = hasExtra(m) ? 'claimed' : 'more_info';
+        if (m.status === next) return;
+        changed = true;
+        setMatch(m, { status: next, handoff: null, confirmed: null });
+        if (next === 'more_info') notify(lostOwner(m), 'more_info', m.id, TEXT.moreInfo);
+      });
+      return changed;
+    }
+
     function submitClaim(matchId, details) {
       var user = me(), m = find('matches', matchId);
       if (roleIn(m, user) !== 'owner') return { ok: false, errors: { form: 'רק מי שדיווח על האובדן יכול לבקש את החפץ.' } };
-      if (m.status !== 'possible') return { ok: false, errors: { form: 'כבר נשלחה בקשה להתאמה הזו.' } };
+      if (m.status === 'rejected' && !canRetry(m)) return { ok: false, errors: { form: 'אי אפשר למסור פרטים נוספים להתאמה הזו. לבירור אפשר לפנות למוקד האבידות בקמפוס.' } };
+      if (['possible', 'more_info', 'rejected'].indexOf(m.status) < 0) return { ok: false, errors: { form: 'כבר נשלחה בקשה להתאמה הזו.' } };
+      if (rivals(m).some(function (o) { return o.confirmed; })) {
+        return { ok: false, errors: { form: 'החזרת החפץ כבר בשלב האישור הסופי. לבירור אפשר לפנות למוקד האבידות בקמפוס.' } };
+      }
       var text = String(details || '').trim();
       if (text.length < 3) return { ok: false, errors: { details: 'כתבו לפחות פרט מזהה אחד שלא מופיע בדיווח.' } };
       var claims = all('claims');
-      claims.push({ id: randomId('c'), matchId: matchId, claimantId: user.id, details: text, status: 'pending', createdAt: nowIso() });
+      claims.push({ id: randomId('c'), matchId: matchId, claimantId: user.id, details: text, status: 'pending',
+        extra: m.status === 'more_info', createdAt: nowIso() });
       save('claims', claims);
-      update('matches', matchId, { status: 'claimed' });
-      refreshStatus(m.lostId); refreshStatus(m.foundId);
-      notify(find('reports', m.foundId).ownerId, 'claim', matchId, TEXT.claim);
+      if (liveOn(m.foundId).some(function (o) { return o.status === 'suspended'; })) {
+        /* the campus office already handles this item: the new claim joins its case */
+        setMatch(m, { status: 'suspended' });
+        notifyOffice(m.foundId);
+        notify(user.id, 'suspended', matchId, TEXT.suspended);
+        return { ok: true, match: getMatch(matchId) };
+      }
+      setMatch(m, { status: 'claimed' });
+      var disputed = isContested(m.foundId) && openDispute(m.foundId);
+      notify(finderOf(m), 'claim', matchId, disputed ? TEXT.disputeFinder : TEXT.claim);
       return { ok: true, match: getMatch(matchId) };
     }
 
     function reviewClaim(matchId, approve) {
       var user = me(), m = find('matches', matchId);
       if (roleIn(m, user) !== 'finder') return { ok: false, errors: { form: 'רק מי שמצא את החפץ בודק את הפרטים.' } };
-      if (m.status !== 'claimed') return { ok: false, errors: { form: 'אין בקשה שממתינה לבדיקה.' } };
-      var claim = all('claims').filter(function (c) { return c.matchId === matchId && c.status === 'pending'; })[0];
-      update('claims', claim.id, { status: approve ? 'approved' : 'rejected', reviewedAt: nowIso() });
-      update('matches', matchId, { status: approve ? 'approved' : 'rejected' });
-      refreshStatus(m.lostId); refreshStatus(m.foundId);
-      notify(claim.claimantId, approve ? 'claim_approved' : 'claim_rejected', matchId, approve ? TEXT.approved : TEXT.rejected);
+      /* a claimant who never answers the request for more details can still be turned down */
+      if (m.status !== 'claimed' && (approve || m.status !== 'more_info')) return { ok: false, errors: { form: 'אין בקשה שממתינה לבדיקה.' } };
+      if (approve && waitingFor(m).length) {
+        return { ok: false, errors: { form: 'כמה אנשים טוענים לבעלות. אפשר לאשר רק אחרי שכולם מסרו פרטים נוספים.' } };
+      }
+      var others = approve ? rivals(m) : [];
+      settleClaims(matchId, approve ? 'approved' : 'rejected');
+      setMatch(m, approve ? { status: 'approved' } : { status: 'rejected', rejections: (m.rejections || 0) + 1 });
+      others.forEach(function (o) { rejectFinal(o, TEXT.otherApproved); });
+      notify(lostOwner(m), approve ? 'claim_approved' : 'claim_rejected', matchId, approve ? TEXT.approved : TEXT.rejected);
       return { ok: true, match: getMatch(matchId) };
     }
 
+    /* The finder can't decide between claimants: pause everything and pass it to the campus office. */
+    function suspendDispute(matchId) {
+      var user = me(), m = find('matches', matchId);
+      if (roleIn(m, user) !== 'finder') return { ok: false, errors: { form: 'רק מי שמצא את החפץ יכול להעביר את הטיפול למוקד.' } };
+      if (m.status === 'suspended' || LIVE_CLAIM.indexOf(m.status) < 0 || !isContested(m.foundId)) {
+        return { ok: false, errors: { form: 'אפשר להעביר למוקד רק כשכמה אנשים טוענים לבעלות.' } };
+      }
+      liveOn(m.foundId).forEach(function (o) {
+        setMatch(o, { status: 'suspended' });
+        notify(lostOwner(o), 'suspended', o.id, TEXT.suspended);
+      });
+      notifyOffice(m.foundId);
+      return { ok: true, match: getMatch(matchId) };
+    }
+
+    /* ---------- campus office: suspended cases only, without names or owner ids ---------- */
+    function isOffice(user) { return !!user && user.role === 'campus_office'; }
+    function suspendedOn(foundId) {
+      return liveOn(foundId).filter(function (m) { return m.status === 'suspended'; });
+    }
+    /* office staff don't decide a case they are a side of */
+    function inCase(user, list) { return list.some(function (m) { return roleIn(m, user); }); }
+    function listDisputes() {
+      var user = me();
+      if (!isOffice(user)) return [];
+      var ids = [];
+      all('matches').forEach(function (m) {
+        if (m.status === 'suspended' && ids.indexOf(m.foundId) < 0) ids.push(m.foundId);
+      });
+      return ids.filter(function (id) { return !inCase(user, suspendedOn(id)); }).map(function (id) {
+        return { found: project(find('reports', id), user), claimants: suspendedOn(id).map(function (m) {
+          return { matchId: m.id, score: m.score, lost: project(find('reports', m.lostId), user),
+            details: claimsOf(m.id).map(function (c) { return c.details; }) };
+        }) };
+      });
+    }
+    /* matchId = the claim the office accepts, or null when none could be verified */
+    function resolveDispute(foundId, matchId) {
+      var user = me(), list = suspendedOn(foundId);
+      if (!isOffice(user) || !list.length || inCase(user, list)) return { ok: false, errors: { form: 'אין גישה למקרה הזה.' } };
+      var chosen = list.filter(function (m) { return m.id === matchId; })[0];
+      if (matchId != null && !chosen) return { ok: false, errors: { form: 'הבקשה לא נמצאה.' } };
+      list.forEach(function (m) { if (m !== chosen) rejectFinal(m, TEXT.officeRejected); });
+      if (chosen) {
+        settleClaims(chosen.id, 'approved');
+        setMatch(chosen, { status: 'approved' });
+        notify(lostOwner(chosen), 'claim_approved', chosen.id, TEXT.officeApproved);
+      }
+      var any = chosen || list[0];
+      notify(finderOf(any), chosen ? 'claim_approved' : 'claim_rejected', any.id, chosen ? TEXT.officeApproved : TEXT.officeRejected);
+      return { ok: true };
+    }
+
+    /* ---------- return: agree on a safe spot and time, then both sides confirm ---------- */
+    function otherSide(m, role) { return role === 'owner' ? finderOf(m) : lostOwner(m); }
+    /* input: { spotId, date: YYYY-MM-DD, time: HH:MM }. A new proposal replaces the previous one. */
+    function proposeHandoff(matchId, input) {
+      var m = find('matches', matchId), role = roleIn(m, me());
+      if (!role || m.status !== 'approved') return { ok: false, errors: { form: 'אפשר לתאם החזרה רק אחרי שהפרטים אושרו.' } };
+      var e = {};
+      var at = /^\d{4}-\d{2}-\d{2}$/.test(input.date || '') && /^\d{2}:\d{2}$/.test(input.time || '')
+        ? Date.parse(input.date + 'T' + input.time) : NaN;
+      if (!catalog.handoffSpot(input.spotId)) e.spotId = 'בחרו נקודת החזרה.';
+      if (isNaN(at)) e.when = 'בחרו תאריך ושעה.';
+      else if (at <= now()) e.when = 'בחרו מועד עתידי.';
+      if (Object.keys(e).length) return { ok: false, errors: e };
+      update('matches', matchId, { confirmed: null,
+        handoff: { spotId: input.spotId, date: input.date, time: input.time, by: role, status: 'proposed' } });
+      notify(otherSide(m, role), 'handoff', matchId, TEXT.handoffProposed);
+      return { ok: true, match: getMatch(matchId) };
+    }
+    function acceptHandoff(matchId) {
+      var m = find('matches', matchId), role = roleIn(m, me());
+      if (!role || m.status !== 'approved' || !m.handoff || m.handoff.status !== 'proposed' || m.handoff.by === role) {
+        return { ok: false, errors: { form: 'אין הצעה שממתינה לאישור שלכם.' } };
+      }
+      update('matches', matchId, { handoff: Object.assign({}, m.handoff, { status: 'agreed', agreedAt: nowIso() }) });
+      notify(otherSide(m, role), 'handoff', matchId, TEXT.handoffAgreed);
+      return { ok: true, match: getMatch(matchId) };
+    }
+
+    /* The first confirmation waits for the other side; the second one closes the case. */
     function markReturned(matchId) {
       var user = me(), m = find('matches', matchId), role = roleIn(m, user);
       if (!role) return { ok: false, errors: { form: 'אין גישה להתאמה הזו.' } };
       if (m.status !== 'approved') return { ok: false, errors: { form: 'אפשר לסמן החזרה רק אחרי שהמוצא אישר את הפרטים.' } };
+      if (!m.handoff || m.handoff.status !== 'agreed') return { ok: false, errors: { form: 'קודם תאמו מקום ומועד להחזרה.' } };
+      var confirmed = Object.assign({}, m.confirmed);
+      if (confirmed[role]) return { ok: false, errors: { form: 'כבר אישרתם. ממתינים לאישור הצד השני.' } };
       var t = nowIso();
-      update('matches', matchId, { status: 'returned' });
+      confirmed[role] = t;
+      if (!confirmed.owner || !confirmed.finder) {
+        update('matches', matchId, { confirmed: confirmed });
+        notify(otherSide(m, role), 'handoff', matchId, TEXT.confirmReturn);
+        return { ok: true, match: getMatch(matchId) };
+      }
+      update('matches', matchId, { status: 'returned', confirmed: confirmed });
       [m.lostId, m.foundId].forEach(function (id) { update('reports', id, { status: 'returned', returnedAt: t, updatedAt: t }); });
       /* the item is back: any other open match on either report is closed */
       all('matches').forEach(function (o) {
@@ -396,7 +584,9 @@
       reports: { listPublic: listPublic, listMine: listMine, get: getReport, getMySecret: getMySecret,
         create: createReport, close: closeReport },
       matches: { listMine: listMyMatches, get: getMatch, forReport: matchesForReport,
-        claim: submitClaim, review: reviewClaim, markReturned: markReturned },
+        claim: submitClaim, review: reviewClaim, suspend: suspendDispute,
+        proposeHandoff: proposeHandoff, acceptHandoff: acceptHandoff, markReturned: markReturned },
+      disputes: { list: listDisputes, resolve: resolveDispute },
       notifications: { listMine: myNotifications, unreadCount: unreadCount, markRead: markRead }
     };
   }

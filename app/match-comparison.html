@@ -11,7 +11,7 @@
   const main = document.getElementById('main');
   const LABELS = { category: 'סוג חפץ', color: 'צבע', location: 'מיקום', time: 'תאריך', brand: 'מותג' };
   const STEPS = ['התאמה אפשרית', 'בדיקת פרטים מזהים', 'תיאום החזרה', 'הוחזר לבעליו'];
-  const STEP_OF = { possible: 0, claimed: 1, rejected: 1, approved: 2, returned: 3, closed: 0 };
+  const STEP_OF = { possible: 0, claimed: 1, more_info: 1, suspended: 1, rejected: 1, approved: 2, returned: 3, closed: 0 };
 
   function side(r, tag, tagCls) {
     return '<div class="rounded-md border border-hairline bg-surface-container-lowest p-space-sm flex flex-col gap-1.5 min-w-0">'
@@ -25,47 +25,80 @@
       + '</div>';
   }
 
-  function handoffList() {
-    return '<ul class="flex flex-col gap-1 font-body-sm text-body-sm">' + catalog.handoffSpots.map(s =>
-      '<li class="flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px] text-secondary">shield</span>' + R.esc(s.label) + '</li>').join('') + '</ul>';
+  /* Agree on a spot and time, then both sides confirm the return */
+  function handoffPanel(m) {
+    const h = m.handoff, spot = h && catalog.handoffSpot(h.spotId);
+    const input = 'w-full h-11 px-2 rounded border border-input-border bg-surface-container-lowest font-body-md text-body-md';
+    let html = '';
+    if (h) {
+      html += '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">'
+        + (h.status === 'agreed' ? 'ההחזרה תואמה:' : h.by === m.role ? 'ההצעה שלכם, ממתינה לאישור הצד השני:' : 'הצעה מהצד השני:') + '</p>'
+        + '<p class="font-label-lg text-label-lg">' + R.esc(spot ? spot.label : '') + '</p><p>' + R.formatDate(h.date) + ' בשעה ' + R.esc(h.time) + '</p></div>';
+      if (h.status === 'proposed' && h.by !== m.role) html += '<button class="' + R.BTN.secondary + '" data-act="accept" type="button">אישור המקום והמועד</button>';
+      if (h.status === 'agreed') {
+        html += m.confirmed.includes(m.role)
+          ? '<p class="text-on-surface-variant">אישרתם שהחפץ הוחזר. ממתינים לאישור הצד השני.</p>'
+          : (m.confirmed.length ? '<p>הצד השני אישר שהחפץ הוחזר. אם זה לא קרה, הציעו מועד חדש.</p>' : '<p class="text-on-surface-variant">אחרי הפגישה, שני הצדדים מאשרים שהחפץ הוחזר.</p>')
+            + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">' + (m.role === 'owner' ? 'קיבלתי את החפץ' : 'החפץ נמסר לבעלים') + '</button>';
+      }
+    } else html += '<p>הציעו נקודת החזרה בטוחה בקמפוס ומועד. הצד השני יאשר או יציע מועד אחר.</p>';
+    const form = '<form class="flex flex-col gap-space-xs" id="handoff-form" novalidate>'
+      + '<label class="font-label-lg text-label-lg" for="spot">נקודת החזרה</label><select class="' + input + '" id="spot"><option value="">בחרו נקודה</option>'
+      + catalog.handoffSpots.map(s => '<option value="' + R.esc(s.id) + '">' + R.esc(s.label) + '</option>').join('') + '</select>'
+      + '<div class="grid grid-cols-2 gap-space-xs"><label class="font-label-lg text-label-lg">תאריך<input class="' + input + '" id="hdate" type="date"/></label>'
+      + '<label class="font-label-lg text-label-lg">שעה<input class="' + input + '" id="htime" type="time"/></label></div>'
+      + '<p class="hidden font-body-sm text-body-sm text-error" id="handoff-error" role="alert"></p>'
+      + '<button class="' + (h ? R.BTN.quiet : R.BTN.primary) + '" type="submit">שליחת ההצעה</button></form>';
+    return html + (h ? '<details><summary class="min-h-[44px] flex items-center cursor-pointer font-label-lg text-label-lg text-primary">הצעת מועד אחר</summary>' + form + '</details>' : form);
+  }
+
+  /* Finder only: the item has several claimants */
+  function dispute(m) {
+    return '<div class="rounded bg-tertiary-fixed text-on-tertiary-fixed p-space-sm flex flex-col gap-space-xs"><p class="font-label-lg text-label-lg">כמה אנשים טוענים לבעלות</p>'
+      + '<p class="font-body-md text-body-md">השוו בין הבקשות. אפשר לאשר אחת רק אחרי שכולם מסרו פרטים נוספים, והאחרות יידחו.</p>'
+      + m.rivalIds.map((rid, i) => '<a class="inline-flex items-center min-h-[44px] underline font-label-lg text-label-lg" href="match-comparison.html?id=' + encodeURIComponent(rid) + '">לבקשה המתחרה' + (m.rivalIds.length > 1 ? ' ' + (i + 1) : '') + '</a>').join('')
+      + '<button class="' + R.BTN.quiet + '" data-act="suspend" type="button">אי אפשר להכריע: העברה למוקד האבידות</button></div>';
   }
 
   /* What each side can do, by match status */
   function actionPanel(m) {
     const box = (icon, title, body, cls) => '<section class="rounded-md p-space-md flex flex-col gap-space-sm ' + (cls || 'bg-surface-container-lowest border border-hairline shadow-sm') + '">'
       + '<h2 class="font-headline-sm text-headline-sm flex items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-primary">' + icon + '</span>' + title + '</h2>' + body + '</section>';
-    const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים רק לכם ולצד השני בהתאמה):</p><p class="font-body-md text-body-md">' + R.esc(m.claim.details) + '</p></div>' : '';
+    const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים לכם ולצד השני, ובמחלוקת גם למוקד האבידות):</p><p class="font-body-md text-body-md">' + m.claimDetails.map(R.esc).join('</p><p class="font-body-md text-body-md">') + '</p></div>' : '';
+    if (m.status === 'suspended') return box('pause_circle', 'התהליך מושהה', '<p class="font-body-md text-body-md text-on-surface-variant">כמה אנשים טוענים לבעלות על החפץ. מוקד האבידות והמציאות בקמפוס בודק את הפרטים, ותקבלו התראה עם ההחלטה.' + (m.role === 'finder' ? ' עד אז אין למסור את החפץ למי שטוען לבעלות.' : '') + '</p>' + sent);
 
     if (m.status === 'returned') return box('task_alt', 'החפץ הוחזר לבעליו', '<p class="font-body-md text-body-md">התהליך הסתיים, ושני הדיווחים נסגרו.</p>', 'bg-emerald-100 text-emerald-700');
     if (m.status === 'closed') return box('block', 'ההתאמה נסגרה', '<p class="font-body-md text-body-md text-on-surface-variant">אחד הדיווחים נסגר, או שהחפץ כבר הוחזר בהתאמה אחרת.</p>');
 
     if (m.role === 'owner') {
-      if (m.status === 'possible') {
-        const secret = store.reports.getMySecret(m.lost.id) || '';
-        return box('fingerprint', 'ייתכן שזה החפץ שלכם?',
-          '<p class="font-body-md text-body-md text-on-surface-variant">מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.</p>'
+      if (m.status === 'possible' || m.status === 'more_info' || m.canRetry) {
+        const more = m.status !== 'possible';
+        const secret = more ? '' : store.reports.getMySecret(m.lost.id) || '';
+        return box('fingerprint', m.canRetry ? 'הפרטים לא תאמו' : more ? 'נדרשים פרטים נוספים' : 'ייתכן שזה החפץ שלכם?',
+          '<p class="font-body-md text-body-md text-on-surface-variant">' + (m.canRetry ? 'מי שמצא את החפץ סימן שהפרטים לא תואמים. אם החפץ שלכם, אפשר למסור פרטים מזהים אחרים. ניסיונות שנשארו: ' + m.attemptsLeft + '.' : more ? 'יותר מאדם אחד ביקש את החפץ. מסרו פרט מזהה נוסף שעוד לא כתבתם, כדי שהמוצא יוכל להכריע.' : 'מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.') + '</p>'
+          + (more ? sent : '')
           + '<form class="flex flex-col gap-space-xs" id="claim-form" novalidate><label class="font-label-lg text-label-lg" for="details">סימנים מזהים</label>'
           + '<textarea class="w-full rounded border border-input-border focus:border-primary-container bg-surface-container-lowest p-space-sm font-body-md text-body-md focus:outline-none resize-none" id="details" placeholder="למשל: מדבקה קטנה על הקשת, או השם שמופיע כשמחברים את המכשיר בבלוטות\'" rows="3">' + R.esc(secret) + '</textarea>'
           + (secret ? '<p class="font-body-sm text-body-sm text-on-surface-variant">מילאנו לפי הסימן הסודי מהדיווח שלכם. אפשר לערוך.</p>' : '')
           + '<p class="hidden font-body-sm text-body-sm text-error" id="details-error"></p>'
           + '<button class="' + R.BTN.primary + '" type="submit">שליחת הפרטים לבדיקה</button></form>'
-          + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>הפרטים לא מתפרסמים. רק מי שמצא את החפץ רואה אותם.</p>');
+          + '<p class="font-body-sm text-body-sm text-on-surface-variant flex items-start gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span>הפרטים לא מתפרסמים. רואה אותם רק מי שמצא את החפץ, ובמחלוקת גם מוקד האבידות בקמפוס.</p>');
       }
       if (m.status === 'claimed') return box('hourglass_top', 'ממתינים לבדיקת המוצא', '<p class="font-body-md text-body-md text-on-surface-variant">תקבלו התראה כשהפרטים ייבדקו.</p>' + sent);
-      if (m.status === 'approved') return box('verified', 'המוצא אישר שהפרטים תואמים',
-        '<p class="font-body-md text-body-md">תאמו איסוף באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
-        + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">קיבלתי את החפץ</button>');
-      if (m.status === 'rejected') return box('block', 'הפרטים לא תאמו', '<p class="font-body-md text-body-md text-on-surface-variant">מי שמצא את החפץ סימן שהפרטים לא תואמים. הדיווח שלכם נשאר פתוח, ונודיע לכם על התאמות נוספות.</p>' + sent);
+      if (m.status === 'approved') return box('verified', 'הפרטים אושרו, תאמו החזרה',
+        handoffPanel(m));
+      if (m.status === 'rejected') return box('block', 'הפרטים לא תאמו', '<p class="font-body-md text-body-md text-on-surface-variant">הבקשה לא אושרה. הדיווח שלכם נשאר פתוח, ונודיע לכם על התאמות נוספות. לבירור אפשר לפנות למוקד האבידות בקמפוס.</p>' + sent);
     } else {
       if (m.status === 'possible') return box('hourglass_empty', 'ממתינים לפרטים מזהים', '<p class="font-body-md text-body-md text-on-surface-variant">אם מי שאיבד את החפץ יבקש אותו, הוא ימסור פרטים מזהים ותתבקשו לבדוק אותם. בינתיים אין צורך לעשות כלום.</p>');
+      if (m.status === 'more_info') return box('hourglass_top', 'ממתינים לפרטים נוספים', '<p class="font-body-md text-body-md text-on-surface-variant">ביקשנו ממי שטוען לבעלות פרטים נוספים. אל תמסרו את החפץ בינתיים.</p>' + sent + (m.contested ? dispute(m) : '')
+        + '<button class="' + R.BTN.danger + '" data-act="reject" type="button">הפרטים לא תואמים</button>');
       if (m.status === 'claimed') return box('fingerprint', 'בדקו את הפרטים המזהים',
         '<p class="font-body-md text-body-md text-on-surface-variant">השוו את הפרטים לחפץ שמצאתם. אל תמסרו את החפץ אם יש ספק.</p>' + sent
-        + '<p class="font-body-sm text-body-sm text-on-surface-variant">אם כמה אנשים טוענים לבעלות ואי אפשר להכריע, אל תאשרו. אפשר להעביר את החפץ לגורם האחראי על אבידות ומציאות בקמפוס.</p>'
-        + '<div class="grid grid-cols-2 gap-space-xs"><button class="' + R.BTN.secondary + '" data-act="approve" type="button">הפרטים תואמים</button><button class="' + R.BTN.danger + '" data-act="reject" type="button">לא תואמים</button></div>');
+        + (m.contested ? dispute(m) : '')
+        + '<div class="grid grid-cols-2 gap-space-xs"><button class="' + R.BTN.secondary + '" data-act="approve" type="button"' + (m.canApprove ? '' : ' disabled') + '>הפרטים תואמים</button><button class="' + R.BTN.danger + '" data-act="reject" type="button">לא תואמים</button></div>');
       if (m.status === 'approved') return box('handshake', 'תאמו את ההחזרה',
-        '<p class="font-body-md text-body-md">מסרו את החפץ באחת מנקודות ההחזרה הבטוחות בקמפוס:</p>' + handoffList()
-        + '<button class="' + R.BTN.secondary + '" data-act="returned" type="button">החפץ נמסר לבעלים</button>');
-      if (m.status === 'rejected') return box('block', 'סימנתם שהפרטים לא תואמים', '<p class="font-body-md text-body-md text-on-surface-variant">הדיווח שלכם נשאר פתוח להתאמות נוספות.</p>' + sent);
+        handoffPanel(m));
+      if (m.status === 'rejected') return box('block', 'סימנתם שהפרטים לא תואמים', '<p class="font-body-md text-body-md text-on-surface-variant">הדיווח שלכם נשאר פתוח להתאמות נוספות.' + (m.canRetry ? ' אם יימסרו פרטים אחרים, תקבלו התראה.' : '') + '</p>' + sent);
     }
     return '';
   }
@@ -115,6 +148,20 @@
       FindIt.toast('הפרטים נשלחו לבדיקה.');
       draw(true);
     });
+    const hf = document.getElementById('handoff-form');
+    if (hf) hf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const el = (x) => document.getElementById(x);
+      const res = store.matches.proposeHandoff(id, { spotId: el('spot').value, date: el('hdate').value, time: el('htime').value });
+      if (!res.ok) {
+        el('handoff-error').textContent = Object.values(res.errors).join(' ');
+        el('handoff-error').classList.remove('hidden');
+        el(res.errors.spotId ? 'spot' : 'hdate').focus();
+        return;
+      }
+      FindIt.toast('ההצעה נשלחה לצד השני.');
+      draw(true);
+    });
     if (focusPanel) document.getElementById('panel').focus();
   }
 
@@ -123,9 +170,11 @@
     if (!b) return;
     const act = b.dataset.act;
     const res = act === 'approve' ? store.matches.review(id, true)
+      : act === 'accept' ? store.matches.acceptHandoff(id)
+      : act === 'suspend' ? store.matches.suspend(id)
       : act === 'reject' ? store.matches.review(id, false)
       : store.matches.markReturned(id);
-    FindIt.toast(res.ok ? { approve: 'אישרתם את הפרטים. עכשיו מתאמים החזרה.', reject: 'סימנתם שהפרטים לא תואמים.', returned: 'מעולה! החפץ סומן כהוחזר לבעליו.' }[act] : res.errors.form);
+    FindIt.toast(res.ok ? { approve: 'אישרתם את הפרטים. עכשיו מתאמים החזרה.', reject: 'סימנתם שהפרטים לא תואמים.', suspend: 'התהליך הושהה והועבר למוקד.', accept: 'המקום והמועד אושרו.', returned: res.match && res.match.status === 'returned' ? 'החפץ סומן כהוחזר לבעליו.' : 'האישור נשמר. ממתינים לאישור הצד השני.' }[act] : res.errors.form);
     draw(true);
   });
   draw(false);

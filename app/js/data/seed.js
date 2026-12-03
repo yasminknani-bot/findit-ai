@@ -20,6 +20,8 @@
         salt: 's1-7f3a', passwordHash: 'ebb968ad15b1348c0b1092c3c8dab62e3a3f64f73a30b323f12661199246e39b', createdAt: ago(40) },
       { id: 'u-found', email: 'found@demo.findit', displayName: 'דמו: מי שמצא', role: 'student', demo: true,
         salt: 's2-91bc', passwordHash: 'fd72192c1c1877b957674562e5827faadee944d809565119b297817ec3ba07f0', createdAt: ago(40) },
+      { id: 'u-lost2', email: 'lost2@demo.findit', displayName: 'דמו: טוען נוסף', role: 'student', demo: true,
+        salt: 's4-c8d1', passwordHash: '18fa25312b90fba7d825eeb95e1c7e462f356a6155556843948956cf6771db13', createdAt: ago(40) },
       { id: 'u-office', email: 'office@demo.findit', displayName: 'דמו: מוקד האבידות', role: 'campus_office', demo: true,
         salt: 's3-4d2e', passwordHash: '8626b2b08c76e2c7c147bc705dd1e1a6f42e56d7d2d282863ef1e03e47b48b26', createdAt: ago(40) }
     ];

@@ -81,13 +81,35 @@ test('full flow: found report -> match -> claim -> approve -> returned', () => {
 
   store.auth.switchDemoUser('u-lost');
   assert.ok(store.notifications.listMine().some((n) => n.kind === 'claim_approved'));
+  // both sides agree on a spot and time, then both confirm
+  const when = { spotId: 'security-library', date: day(-2), time: '12:00' };
+  assert.equal(store.matches.markReturned(matchId).ok, false, 'nothing was scheduled yet');
+  assert.deepEqual(Object.keys(store.matches.proposeHandoff(matchId, {}).errors).sort(), ['spotId', 'when']);
+  assert.ok(store.matches.proposeHandoff(matchId, { ...when, date: day(2) }).errors.when, 'past date');
+  assert.ok(store.matches.proposeHandoff(matchId, when).ok);
+  assert.equal(store.matches.acceptHandoff(matchId).ok, false, 'cannot accept your own proposal');
+  store.auth.switchDemoUser('u-office');
+  assert.equal(store.matches.proposeHandoff(matchId, when).ok, false);
+  store.auth.switchDemoUser('u-found');
+  assert.ok(store.matches.acceptHandoff(matchId).ok);
+  assert.ok(store.matches.markReturned(matchId).ok);
+  assert.equal(store.matches.markReturned(matchId).ok, false, 'one side cannot confirm twice');
+  assert.equal(store.reports.get('r-wallet-found').status, 'verifying');
+  // a new proposal clears a confirmation the other side disagrees with
+  store.auth.switchDemoUser('u-lost');
+  assert.ok(store.matches.proposeHandoff(matchId, { ...when, time: '14:00' }).ok);
+  assert.deepEqual(store.matches.get(matchId).confirmed, []);
+  store.auth.switchDemoUser('u-found');
+  store.matches.acceptHandoff(matchId);
+  assert.ok(store.matches.markReturned(matchId).ok);
+  store.auth.switchDemoUser('u-lost');
   assert.ok(store.matches.markReturned(matchId).ok);
   assert.equal(store.reports.get(lost.report.id).status, 'returned');
   assert.equal(store.reports.get('r-wallet-found').status, 'returned');
   assert.ok(!store.reports.listPublic().some((r) => r.id === lost.report.id), 'returned items leave search');
 });
 
-test('rejected claim puts the reports back and blocks a second claim', () => {
+test('rejected claim puts the reports back; more details are allowed, up to three rejections', () => {
   const { store } = freshStore();
   store.auth.switchDemoUser('u-lost');
   const m = store.matches.listMine()[0];
@@ -96,8 +118,34 @@ test('rejected claim puts the reports back and blocks a second claim', () => {
   assert.ok(store.matches.review(m.id, false).ok);
   assert.equal(store.reports.get('r-headphones-found').status, 'found');
   store.auth.switchDemoUser('u-lost');
-  assert.equal(store.matches.claim(m.id, 'שוב').ok, false);
   assert.equal(store.reports.get('r-headphones-lost').status, 'lost');
+  assert.equal(store.matches.get(m.id).attemptsLeft, 2);
+  for (const details of ['ניסיון שני', 'ניסיון שלישי']) {
+    store.auth.switchDemoUser('u-lost');
+    assert.ok(store.matches.claim(m.id, details).ok);
+    assert.equal(store.matches.claim(m.id, 'כפול').ok, false, 'one pending claim at a time');
+    store.auth.switchDemoUser('u-found');
+    assert.ok(store.matches.review(m.id, false).ok);
+  }
+  store.auth.switchDemoUser('u-lost');
+  assert.equal(store.matches.get(m.id).canRetry, false);
+  assert.equal(store.matches.claim(m.id, 'רביעי').ok, false);
+});
+
+test('a retry after rejection can be approved; a closed report blocks it', () => {
+  const { store } = freshStore();
+  const as = (id) => store.auth.switchDemoUser(id);
+  as('u-lost');
+  const id = store.matches.listMine()[0].id;
+  store.matches.claim(id, 'לא מדויק');
+  as('u-found'); store.matches.review(id, false);
+  as('u-lost'); store.matches.claim(id, 'מדבקת כוכב');
+  as('u-found');
+  assert.deepEqual(store.matches.get(id).claimDetails, ['לא מדויק', 'מדבקת כוכב']);
+  store.matches.review(id, false);
+  store.reports.close('r-headphones-found');
+  as('u-lost');
+  assert.equal(store.matches.claim(id, 'שוב').ok, false);
 });
 
 test('closing a report closes its matches; own reports never match each other', () => {

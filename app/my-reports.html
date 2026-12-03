@@ -21,7 +21,7 @@
     ['all', 'הכל', () => true],
     ['open', 'פתוחים', r => r.status === 'lost' || r.status === 'found'],
     ['possible_match', 'התאמה אפשרית', r => r.status === 'possible_match'],
-    ['verifying', 'בתהליך אימות', r => r.status === 'verifying'],
+    ['verifying', 'בתהליך אימות', r => r.status === 'verifying' || r.status === 'suspended'],
     ['returned', 'הוחזר לבעליו', r => r.status === 'returned'],
     ['closed', 'סגורים', r => r.status === 'closed']
   ];
@@ -36,7 +36,7 @@
       html += '<a class="' + R.BTN.secondary + '" href="match-comparison.html?id=' + encodeURIComponent(best.id) + '">'
         + (matches.length > 1 ? matches.length + ' התאמות, הטובה: ' : 'צפייה בהתאמה: ') + best.score + '%</a>';
     }
-    if (r.status !== 'returned' && r.status !== 'closed' && r.status !== 'verifying') {
+    if (r.status !== 'returned' && r.status !== 'closed' && r.status !== 'verifying' && r.status !== 'suspended') {
       html += '<button class="' + R.BTN.danger + '" data-close="' + R.esc(r.id) + '" type="button">'
         + (armed === r.id ? 'לחצו שוב לסגירה' : 'סגירת הדיווח') + '</button>';
     }

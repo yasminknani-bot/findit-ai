@@ -37,7 +37,7 @@
       + '</a>';
   }).join('') : R.emptyState('auto_awesome', 'עוד אין התאמות', 'כשיתפרסם דיווח שמתאים לאחד הדיווחים שלכם, הוא יופיע כאן.');
 
-  const ICON = { match: 'auto_awesome', claim: 'fingerprint', claim_approved: 'verified', claim_rejected: 'block', returned: 'task_alt', system: 'info' };
+  const ICON = { match: 'auto_awesome', claim: 'fingerprint', claim_approved: 'verified', claim_rejected: 'block', returned: 'task_alt', more_info: 'fingerprint', handoff: 'handshake', suspended: 'pause_circle', dispute: 'gavel', system: 'info' };
   const notes = store.notifications.listMine();
   $('notifications').innerHTML = notes.length ? notes.map(n => {
     const unread = !n.readAt;
@@ -47,6 +47,7 @@
       + (unread ? '<span aria-hidden="true" class="w-2.5 h-2.5 rounded-full bg-error shrink-0 mt-2"></span>' : '');
     const cls = 'flex items-start gap-space-sm rounded-md p-space-sm ' + (unread ? 'bg-surface-container-lowest border border-hairline shadow-sm' : '');
     const isMatch = n.refId && /^m-/.test(n.refId) && store.matches.get(n.refId);
+    if (n.kind === 'dispute') return '<a class="' + cls + ' hover:bg-surface-container-low" href="campus-office.html">' + body + '</a>';
     return isMatch ? '<a class="' + cls + ' hover:bg-surface-container-low" href="match-comparison.html?id=' + encodeURIComponent(n.refId) + '">' + body + '</a>' : '<div class="' + cls + '">' + body + '</div>';
   }).join('') : R.emptyState('notifications_off', 'אין התראות');
 

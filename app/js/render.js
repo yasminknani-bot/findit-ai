@@ -16,11 +16,14 @@
     possible_match: { label: 'התאמה אפשרית', cls: 'bg-tertiary-fixed text-on-tertiary-fixed', dot: 'bg-tertiary-container animate-pulse' },
     verifying: { label: 'בתהליך אימות', cls: 'bg-tertiary-fixed text-on-tertiary-fixed', dot: 'bg-tertiary-container animate-pulse' },
     returned: { label: 'הוחזר לבעליו', cls: 'bg-emerald-100 text-emerald-700', icon: 'check_circle' },
+    suspended: { label: 'מושהה', cls: 'bg-surface-container text-on-surface-variant' },
     closed: { label: 'סגור', cls: 'bg-surface-container text-on-surface-variant' }
   };
   var MATCH_STATUS = {
     possible: STATUS.possible_match,
     claimed: { label: 'ממתין לבדיקת המוצא', cls: STATUS.verifying.cls, dot: STATUS.verifying.dot },
+    more_info: { label: 'נדרשים פרטים נוספים', cls: STATUS.verifying.cls, dot: STATUS.verifying.dot },
+    suspended: { label: 'מושהה, בטיפול המוקד', cls: STATUS.suspended.cls },
     approved: { label: 'אושר, ממתין להחזרה', cls: STATUS.verifying.cls, dot: STATUS.verifying.dot },
     rejected: { label: 'הפרטים לא תאמו', cls: STATUS.closed.cls },
     returned: STATUS.returned,
@@ -98,7 +101,7 @@
 
   var BTN = {
     primary: 'inline-flex items-center justify-center gap-1 min-h-[44px] px-space-md rounded bg-primary text-on-primary font-label-lg text-label-lg shadow-sm hover:bg-primary-container',
-    secondary: 'inline-flex items-center justify-center gap-1 min-h-[44px] px-space-md rounded bg-secondary text-on-secondary font-label-lg text-label-lg shadow-sm hover:opacity-95',
+    secondary: 'inline-flex items-center justify-center gap-1 min-h-[44px] px-space-md rounded disabled:opacity-100 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed bg-secondary text-on-secondary font-label-lg text-label-lg shadow-sm hover:opacity-95',
     quiet: 'inline-flex items-center justify-center gap-1 min-h-[44px] px-space-md rounded bg-surface-container text-on-surface font-label-lg text-label-lg hover:bg-surface-container-high',
     danger: 'inline-flex items-center justify-center gap-1 min-h-[44px] px-space-md rounded bg-surface-container text-error font-label-lg text-label-lg hover:bg-error-container'
   };
@@ -127,7 +130,8 @@
   function publicActions(r) {
     if (r.isMine) return '<a class="' + BTN.quiet + '" href="my-reports.html">לדיווחים שלי</a>';
     var q = 'category=' + encodeURIComponent(r.category) + '&color=' + encodeURIComponent(r.color) + '&building=' + encodeURIComponent(r.buildingId);
-    if (r.status === 'verifying') return '<span class="font-body-sm text-body-sm text-on-surface-variant">בתהליך אימות בעלות</span>';
+    /* another owner may still come forward on a found item; the secure flow handles the dispute */
+    if (r.type === 'lost' && (r.status === 'verifying' || r.status === 'suspended')) return '<span class="font-body-sm text-body-sm text-on-surface-variant">בתהליך אימות בעלות</span>';
     return r.type === 'found'
       ? '<a class="' + BTN.primary + '" href="report-item.html?mode=lost&' + q + '">זה שלי? דווחו שאיבדתם</a>'
       : '<a class="' + BTN.secondary + '" href="report-item.html?mode=found&' + q + '">מצאתי את זה</a>';
