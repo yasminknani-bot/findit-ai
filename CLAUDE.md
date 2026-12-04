@@ -117,7 +117,7 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 | `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / retry (3 rejections) / hand-off spot and time / both sides confirm, stepper |
 | `campus-office.html` | Suspended cases | Office role only: compare claims, approve one or none. No names |
 | `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out, link to the accessibility statement |
-| `accessibility.html` | Accessibility statement | What was done, known gaps, how to contact (`[האימייל שלכם]`). Public page, linked from login and profile |
+| `accessibility.html` | Accessibility statement | What was done, known gaps, how to contact (mailto link). Public page, linked from login and profile |
 
 ### How it fits together
 
