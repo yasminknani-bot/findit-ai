@@ -142,7 +142,44 @@
     }
   }
 
+  /* Skip link (first focusable element, shown only on keyboard focus) and an
+     accessibility-statement footer after <main>. The footer sits outside <main>
+     because some screens replace main.innerHTML. */
+  function renderA11yLinks() {
+    var main = document.querySelector('main');
+    if (!main) return;
+    if (!main.id) main.id = 'main-content';
+    if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+
+    var skip = document.createElement('a');
+    skip.className = 'skip-link';
+    skip.href = '#' + main.id;
+    skip.textContent = 'דלג לתוכן הראשי';
+    skip.addEventListener('click', function (e) {
+      e.preventDefault();
+      main.focus();
+      main.scrollIntoView();
+    });
+    document.body.insertBefore(skip, document.body.firstChild);
+
+    var onStatementPage = /(^|\/)accessibility\.html$/.test(location.pathname);
+    var alreadyLinked = main.querySelector('a[data-path="accessibility"]');
+    if (onStatementPage || alreadyLinked) return;
+    var footer = document.createElement('footer');
+    footer.className = 'mx-auto w-full max-w-md px-margin-mobile pb-space-xl flex justify-center';
+    /* Pages with a fixed tab bar keep their bottom space on the footer instead of main. */
+    if (main.classList.contains('pb-28')) {
+      main.classList.remove('pb-28');
+      main.classList.add('pb-space-md');
+      footer.classList.remove('pb-space-xl');
+      footer.classList.add('pb-28');
+    }
+    footer.innerHTML = '<a class="inline-flex items-center gap-1 min-h-[44px] px-space-sm rounded text-primary font-label-lg text-label-lg underline underline-offset-4" data-path="accessibility" href="accessibility.html"><span aria-hidden="true" class="material-symbols-outlined text-[20px]">accessibility_new</span><span>הצהרת נגישות</span></a>';
+    main.parentNode.insertBefore(footer, main.nextSibling);
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    renderA11yLinks();
     renderChrome();
     wireNav();
     renderUser();
