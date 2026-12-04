@@ -31,6 +31,7 @@ app/                      the MVP (open app/index.html)
   match-comparison.html   one match + ownership verification (?id=...)
   campus-office.html      suspended ownership disputes (campus_office role only)
   profile-settings.html   profile, switch demo account, reset, log out
+  accessibility.html      accessibility statement (IS 5568 / WCAG 2.0 AA), public page
   assets/
     tailwind-config.js    Tailwind tokens from DESIGN.md (shared by every screen)
     base.css              base styles
@@ -115,7 +116,8 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 | `matches-notifications.html` | Matches & notifications | My matches by score; notifications (marked read on open) |
 | `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / retry (3 rejections) / hand-off spot and time / both sides confirm, stepper |
 | `campus-office.html` | Suspended cases | Office role only: compare claims, approve one or none. No names |
-| `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out |
+| `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out, link to the accessibility statement |
+| `accessibility.html` | Accessibility statement | What was done, known gaps, how to contact (`[האימייל שלכם]`). Public page, linked from login and profile |
 
 ### How it fits together
 
