@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><meta content="true" name="findit-public"/><title>FindIt AI — הצהרת נגישות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
+<header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile max-w-md mx-auto flex items-center gap-space-sm">
+<button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[24px]">arrow_forward</span></button>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">הצהרת נגישות</h1>
+</div></header>
+
+<main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md">
+
+<section aria-labelledby="intro-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="intro-title">מחויבות לנגישות</h2>
+<p>FindIt AI הוא שירות אבידות ומציאות לקמפוס. אנחנו רוצים שכל הסטודנטים, הסגל והמבקרים יוכלו לדווח על חפץ, לחפש אותו ולקבל אותו בחזרה, גם מי שמשתמשים בקורא מסך, במקלדת בלבד או בהגדלת תצוגה.</p>
+<p>השירות נבנה לפי התקן הישראלי ת"י 5568 (המבוסס על הנחיות WCAG 2.0) ברמה AA, ולפי תקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">זו גרסת הדגמה (MVP). הבדיקות נעשו על ידי צוות הפיתוח, ועדיין לא בוצעה בדיקה של מורשה נגישות.</p>
+</section>
+
+<section aria-labelledby="done-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="done-title">מה נעשה</h2>
+<ul class="list-disc ps-space-md flex flex-col gap-1">
+<li>כל המסכים בעברית, מימין לשמאל, עם הגדרת שפה וכיוון לקוראי מסך.</li>
+<li>אפשר להגדיל את התצוגה בתנועת צביטה ובהגדרות הדפדפן. הזום לא חסום.</li>
+<li>כל הפעולות זמינות במקלדת, ויש מסגרת מיקוד ברורה סביב הרכיב הפעיל.</li>
+<li>כפתורים וקישורים אמיתיים, וכפתורים שיש בהם רק סמל מקבלים שם שקורא המסך מקריא.</li>
+<li>סמלים קישוטיים מוסתרים מקוראי מסך, ולתמונות של חפצים יש טקסט חלופי.</li>
+<li>יעדי מגע בגודל 44 פיקסלים לפחות.</li>
+<li>ניגודיות טקסט של 4.5:1 לפחות. הסטטוס של דיווח מוצג במילים ולא רק בצבע.</li>
+<li>שדות טופס עם תוויות, והודעות שגיאה מופיעות ליד השדה.</li>
+<li>הודעות מערכת מוקראות אוטומטית, בלי חלונות קופצים שחוסמים את המסך.</li>
+<li>למי שהגדירו הפחתת תנועה במכשיר, האנימציות כבויות.</li>
+</ul>
+</section>
+
+<section aria-labelledby="gaps-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="gaps-title">מה עוד חסר</h2>
+<ul class="list-disc ps-space-md flex flex-col gap-1">
+<li>לא בוצעה בדיקה מלאה עם כל קוראי המסך (NVDA, JAWS, VoiceOver, TalkBack).</li>
+<li>הודעות מערכת קצרות נעלמות מהמסך אחרי 4 שניות. קורא המסך מקריא אותן, אבל אי אפשר עדיין להאריך את הזמן שהן מוצגות.</li>
+<li>תמונות שמשתמשים מעלים מקבלות טקסט חלופי לפי כותרת הדיווח, ולא תיאור של מה שרואים בתמונה.</li>
+<li>אין עדיין אפשרות ליצור קשר עם מוקד האבידות בטלפון או בהודעה מתוך השירות.</li>
+<li>אתרי התדמית של FindIt AI עוד לא נבדקו לפי ההצהרה הזו.</li>
+</ul>
+<p class="font-body-sm text-body-sm text-on-surface-variant">אם נתקלתם בבעיה שלא מופיעה כאן, נשמח לשמוע.</p>
+</section>
+
+<section aria-labelledby="contact-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
+<h2 class="font-headline-sm text-headline-sm text-on-surface" id="contact-title">איך לפנות אלינו</h2>
+<p>נתקלתם בקושי, או שאתם צריכים את המידע בדרך אחרת? כתבו לרכז הנגישות שלנו:</p>
+<dl class="grid grid-cols-[auto_1fr] gap-x-space-sm gap-y-1">
+<dt class="font-label-lg text-label-lg">אימייל</dt><dd>[האימייל שלכם]</dd>
+</dl>
+<p>כדי שנוכל לעזור מהר, כתבו בפנייה:</p>
+<ul class="list-disc ps-space-md flex flex-col gap-1">
+<li>באיזה מסך הייתה הבעיה ומה ניסיתם לעשות.</li>
+<li>באיזה מכשיר, דפדפן וטכנולוגיה מסייעת השתמשתם.</li>
+</ul>
+<p>נחזור אליכם תוך זמן סביר, ונעדכן מה נעשה בעקבות הפנייה.</p>
+</section>
+
+<p class="font-body-sm text-body-sm text-on-surface-variant">ההצהרה עודכנה בדצמבר 2026.</p>
+
+</main>
+</body></html>
