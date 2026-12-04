@@ -117,14 +117,14 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 | `match-comparison.html?id=` | Match & verification | Score breakdown, side-by-side, claim / review / retry (3 rejections) / hand-off spot and time / both sides confirm, stepper |
 | `campus-office.html` | Suspended cases | Office role only: compare claims, approve one or none. No names |
 | `profile-settings.html` | Profile | Display name, switch demo account, reset demo data, log out, link to the accessibility statement |
-| `accessibility.html` | Accessibility statement | What was done, known gaps, how to contact (mailto link). Public page, linked from login and profile |
+| `accessibility.html` | Accessibility statement | What was done, known gaps, how to contact (mailto link). Public page, linked from the bottom of every screen |
 
 ### How it fits together
 
 - Every screen loads, in order: Rubik + Material Symbols, `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/match.js`, `js/agent.js`, `js/store.js`, `js/render.js`, `assets/ui.js`. Don't inline the Tailwind config. Use `FindIt.toast()` instead of `alert()`.
 - JS files are classic scripts (so `file://` works) that attach to `window.FindIt` and also export for Node tests.
 - Screens read and write only through `FindIt.store`. Public reads have no `ownerId` and no secrets; a match opens only for its two participants; claim details are seen only by them, and by the campus office after the finder suspends a dispute.
-- `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
+- `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), adds a skip link to `<main>` and an accessibility-statement footer after it (skipped when `<main>` already links to the statement), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
 - Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
 - Seed data is rebuilt when `SCHEMA_VERSION` in `store.js` changes. Matches are computed by `match.js`, not seeded.
 
