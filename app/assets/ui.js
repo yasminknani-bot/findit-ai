@@ -17,7 +17,8 @@
     'campus-office': 'campus-office.html',
     'login': 'login.html',
     'search-browse': 'search-browse.html',
-    'matches-notifications': 'matches-notifications.html'
+    'matches-notifications': 'matches-notifications.html',
+    'accessibility': 'accessibility.html'
   };
 
   function currentPage() {
