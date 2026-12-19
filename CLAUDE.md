@@ -56,7 +56,7 @@ backend/                  the Neon backend (backend/README.md)
     adapter-local.js      in-memory/localStorage adapter (used by the tests)
     match.js              match scoring (weights, 60% threshold), server side
     seed.js               demo accounts and demo reports (server side)
-    synthetic.js          35 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
+    synthetic.js          50 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   .env                    DATABASE_URL (git-ignored, never commit)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
@@ -172,8 +172,8 @@ Anything under `backend/lib/`, `backend/api/` or `frontend/js/data/catalog.js` r
 - `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), adds a skip link to `<main>` and an accessibility-statement footer after it (skipped when `<main>` already links to the statement), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
 - Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
 - `resetDemo` also loads `synthetic.js`:
-  - 35 made-up reports from the last 30 days, covering every category, color and building.
-  - 12 possible matches among them.
+  - 50 made-up reports from the last 30 days (15 of them from the last week), covering every category, color and building.
+  - 16 possible matches among them.
   - 8 owners named "חשבון בדיקה 01–08", with emails under the reserved `findit.invalid` domain. They have no Neon Auth user, so they can't sign in.
 - Seed data is loaded by `resetDemo` on the server, which maps the seed ids (`u-lost`, …) to the demo accounts' Neon Auth ids by email. Matches are computed by `match.js`, not seeded. `SCHEMA_VERSION` only matters to the local store used in tests.
 

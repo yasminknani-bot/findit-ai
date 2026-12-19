@@ -60,15 +60,15 @@ The seed script is safe to run again. It signs in to accounts that already exist
 
 A reset loads two sets of data:
 - the demo story from `backend/lib/seed.js`: 4 demo accounts and 9 reports;
-- the synthetic static data from `backend/lib/synthetic.js`: 35 reports and 8 synthetic owners with no real names and `.invalid` emails.
+- the synthetic static data from `backend/lib/synthetic.js`: 50 reports (15 from the last week) and 8 synthetic owners with no real names and `.invalid` emails.
 
 After a reset the tables hold:
 - users: 12
-- reports: 44
+- reports: 59
 - secrets: 9
-- matches: 13
+- matches: 17
 - claims: 0
-- notifications: 28
+- notifications: 36
 
 Registered users keep their accounts, but their reports are deleted.
 
