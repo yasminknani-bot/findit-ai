@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — פרופיל והגדרות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — פרופיל והגדרות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter-mobile flex items-center gap-space-sm">
 <button aria-label="חזרה" class="w-11 h-11 flex items-center justify-center rounded-full hover:bg-surface-container transition-colors text-on-surface" onclick="FindIt.back()" type="button"><span aria-hidden="true" class="material-symbols-outlined text-[24px]">arrow_forward</span></button>
@@ -40,7 +40,7 @@
 <!-- Data -->
 <section aria-labelledby="data-title" class="bg-surface-container-lowest border border-hairline rounded-md p-space-md shadow-sm flex flex-col gap-space-sm">
 <h2 class="font-label-lg text-label-lg text-on-surface" id="data-title">נתוני ההדגמה</h2>
-<p class="font-body-sm text-body-sm text-on-surface-variant">הנתונים נשמרים רק בדפדפן הזה. איפוס מוחק את כל הדיווחים והחשבונות שנוצרו, ומחזיר את נתוני הדמו.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">הנתונים נשמרים בשרת ומשותפים לכל המשתמשים. איפוס מוחק את כל הדיווחים, ההתאמות וההתראות של כולם, ומחזיר את נתוני הדמו. החשבונות עצמם נשארים. אפשר לאפס רק מחשבון דמו.</p>
 <button aria-describedby="reset-hint" class="self-start min-h-[44px] px-space-md rounded bg-surface-container text-error font-label-lg text-label-lg hover:bg-error-container transition-colors" id="reset-btn" type="button">איפוס נתוני הדמו</button>
 <p class="hidden font-body-sm text-body-sm text-error" id="reset-hint" role="status"></p>
 </section>
@@ -51,26 +51,38 @@
 
 </main>
 <script>
-(function () {
+(async function () {
   const store = FindIt.store;
-  const me = store.auth.currentUser();
-  if (!me) return; // ui.js already redirected to login
+  if (!store.auth.currentUser()) return; // ui.js already redirected to login
+  // works before (and even without) the server answering
+  document.getElementById('logout-btn').addEventListener('click', async () => {
+    await store.auth.logout();
+    location.replace('login.html');
+  });
+  let me, demoUsers;
+  try {
+    [me, demoUsers] = await store.batch([['auth.me'], ['auth.listDemoUsers']]);
+  } catch (e) { FindIt.failed(e); return; }
 
   const ROLE = { student: 'חשבון סטודנט', campus_office: 'מוקד האבידות בקמפוס' };
   document.getElementById('role-chip').textContent = ROLE[me.role] || me.role;
 
   if (me.role === 'campus_office') {
-    document.getElementById('office-count').textContent = store.disputes.list().length;
-    document.getElementById('office-link').classList.replace('hidden', 'flex');
+    store.disputes.list().then(list => {
+      document.getElementById('office-count').textContent = list.length;
+      document.getElementById('office-link').classList.replace('hidden', 'flex');
+    }, FindIt.failed);
   }
 
   const form = document.getElementById('profile-form');
   const nameInput = document.getElementById('displayName');
   const nameError = document.getElementById('name-error');
   nameInput.value = me.displayName;
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const res = store.auth.updateProfile({ displayName: nameInput.value });
+    let res;
+    try { res = await store.auth.updateProfile({ displayName: nameInput.value }); }
+    catch (err) { FindIt.failed(err); return; }
     nameError.textContent = res.ok ? '' : res.errors.displayName || res.errors.form;
     nameError.classList.toggle('hidden', res.ok);
     nameInput.setAttribute('aria-invalid', res.ok ? 'false' : 'true');
@@ -81,8 +93,8 @@
   });
 
   const list = document.getElementById('demo-list');
-  store.auth.listDemoUsers().forEach(u => {
-    const current = u.id === me.id;
+  demoUsers.forEach(u => {
+    const current = u.email === me.email;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.disabled = current;
@@ -91,20 +103,25 @@
     btn.innerHTML = '<span></span><span class="font-label-md text-label-md"></span>';
     btn.firstChild.textContent = u.displayName.replace(/^דמו:\s*/, '');
     btn.lastChild.textContent = current ? 'מחובר עכשיו' : 'מעבר';
-    btn.addEventListener('click', () => { if (store.auth.switchDemoUser(u.id).ok) location.replace('home-feed.html'); });
+    btn.addEventListener('click', async () => {
+      list.querySelectorAll('button').forEach(b => b.disabled = true);
+      const res = await store.auth.switchDemoUser(u.email);
+      location.replace(res.ok ? 'home-feed.html' : 'login.html');
+    });
     list.appendChild(btn);
   });
 
   // Two-step reset instead of a blocking confirm() dialog
   const resetBtn = document.getElementById('reset-btn');
   const resetHint = document.getElementById('reset-hint');
+  if (!me.demo) resetBtn.classList.add('hidden'); // the server allows a reset only from a demo account
   let armed = false;
-  resetBtn.addEventListener('click', () => {
+  resetBtn.addEventListener('click', async () => {
     if (!armed) {
       armed = true;
       resetBtn.textContent = 'כן, לאפס עכשיו';
       resetBtn.classList.add('bg-error', 'text-on-error');
-      resetHint.textContent = 'לחיצה נוספת תמחק את כל מה שנוצר בדפדפן הזה.';
+      resetHint.textContent = 'לחיצה נוספת תמחק את כל הדיווחים בשרת, גם של משתמשים אחרים.';
       resetHint.classList.remove('hidden');
       setTimeout(() => {
         if (!armed) return;
@@ -115,14 +132,16 @@
       }, 6000);
       return;
     }
-    store.resetDemo();
-    location.replace(store.auth.currentUser() ? 'home-feed.html' : 'login.html');
+    resetBtn.disabled = true;
+    try {
+      await store.resetDemo();
+      location.replace('home-feed.html');
+    } catch (err) {
+      resetBtn.disabled = false;
+      FindIt.failed(err);
+    }
   });
 
-  document.getElementById('logout-btn').addEventListener('click', () => {
-    store.auth.logout();
-    location.replace('login.html');
-  });
 })();
 </script>
 </body></html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — השוואת התאמה</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — השוואת התאמה</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <header data-app-header data-back data-title="השוואת התאמה"></header>
 <main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md" id="main"></main>
 <script>
-(function () {
+(async function () {
   const { store, render: R, catalog } = FindIt;
   if (!store.auth.currentUser()) return;
   const id = FindIt.param('id');
@@ -61,7 +61,7 @@
   }
 
   /* What each side can do, by match status */
-  function actionPanel(m) {
+  function actionPanel(m, mySecret) {
     const box = (icon, title, body, cls) => '<section class="rounded-md p-space-md flex flex-col gap-space-sm ' + (cls || 'bg-surface-container-lowest border border-hairline shadow-sm') + '">'
       + '<h2 class="font-headline-sm text-headline-sm flex items-center gap-space-xs"><span aria-hidden="true" class="material-symbols-outlined text-primary">' + icon + '</span>' + title + '</h2>' + body + '</section>';
     const sent = m.claim ? '<div class="rounded bg-surface-container-low p-space-sm"><p class="font-label-md text-label-md text-on-surface-variant">הפרטים שנמסרו (גלויים לכם ולצד השני, ובמחלוקת גם למוקד האבידות):</p><p class="font-body-md text-body-md">' + m.claimDetails.map(R.esc).join('</p><p class="font-body-md text-body-md">') + '</p></div>' : '';
@@ -73,7 +73,7 @@
     if (m.role === 'owner') {
       if (m.status === 'possible' || m.status === 'more_info' || m.canRetry) {
         const more = m.status !== 'possible';
-        const secret = more ? '' : store.reports.getMySecret(m.lost.id) || '';
+        const secret = more ? '' : mySecret || '';
         return box('fingerprint', m.canRetry ? 'הפרטים לא תאמו' : more ? 'נדרשים פרטים נוספים' : 'ייתכן שזה החפץ שלכם?',
           '<p class="font-body-md text-body-md text-on-surface-variant">' + (m.canRetry ? 'מי שמצא את החפץ סימן שהפרטים לא תואמים. אם החפץ שלכם, אפשר למסור פרטים מזהים אחרים. ניסיונות שנשארו: ' + m.attemptsLeft + '.' : more ? 'יותר מאדם אחד ביקש את החפץ. מסרו פרט מזהה נוסף שעוד לא כתבתם, כדי שהמוצא יוכל להכריע.' : 'מסרו פרטים מזהים שלא מופיעים בדיווח הציבורי. מי שמצא את החפץ יבדוק אם הם תואמים.') + '</p>'
           + (more ? sent : '')
@@ -103,8 +103,13 @@
     return '';
   }
 
-  function draw(focusPanel) {
-    const m = store.matches.get(id);
+  async function draw(focusPanel) {
+    let m, mySecret = '';
+    try {
+      m = await store.matches.get(id);
+      // the owner's own secret mark prefills the claim form (only the owner gets it back)
+      if (m && m.role === 'owner' && m.status === 'possible') mySecret = await store.reports.getMySecret(m.lost.id);
+    } catch (e) { FindIt.failed(e); return; }
     if (!m) {
       main.innerHTML = R.emptyState('lock', 'ההתאמה לא זמינה', 'אפשר לצפות רק בהתאמות של הדיווחים שלכם.', '<a class="' + R.BTN.primary + ' mt-space-xs" href="matches-notifications.html">להתאמות שלי</a>');
       return;
@@ -131,14 +136,19 @@
       + side(m.lost, m.role === 'owner' ? 'הדיווח שלכם (אבד)' : 'דיווח אובדן', 'bg-error-container text-on-error-container')
       + side(m.found, m.role === 'finder' ? 'הדיווח שלכם (נמצא)' : 'דיווח מציאה', 'bg-secondary-container text-on-secondary-container')
       + '</section>'
-      + '<div id="panel" tabindex="-1">' + actionPanel(m) + '</div>'
+      + '<div id="panel" tabindex="-1">' + actionPanel(m, mySecret) + '</div>'
       + '<section class="rounded-md bg-surface-container-lowest border border-hairline p-space-md flex flex-col gap-space-sm"><h2 class="font-headline-sm text-headline-sm">סטטוס התהליך</h2>' + stepper + '</section>';
 
     const form = document.getElementById('claim-form');
-    if (form) form.addEventListener('submit', (e) => {
+    if (form) form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const res = store.matches.claim(id, document.getElementById('details').value);
+      const submit = form.querySelector('[type="submit"]');
+      submit.disabled = true;
+      let res;
+      try { res = await store.matches.claim(id, document.getElementById('details').value); }
+      catch (err) { submit.disabled = false; FindIt.failed(err); return; }
       if (!res.ok) {
+        submit.disabled = false;
         const err = document.getElementById('details-error');
         err.textContent = res.errors.details || res.errors.form; err.classList.remove('hidden');
         document.getElementById('details').setAttribute('aria-invalid', 'true');
@@ -149,11 +159,16 @@
       draw(true);
     });
     const hf = document.getElementById('handoff-form');
-    if (hf) hf.addEventListener('submit', (e) => {
+    if (hf) hf.addEventListener('submit', async (e) => {
       e.preventDefault();
       const el = (x) => document.getElementById(x);
-      const res = store.matches.proposeHandoff(id, { spotId: el('spot').value, date: el('hdate').value, time: el('htime').value });
+      const submit = hf.querySelector('[type="submit"]');
+      submit.disabled = true;
+      let res;
+      try { res = await store.matches.proposeHandoff(id, { spotId: el('spot').value, date: el('hdate').value, time: el('htime').value }); }
+      catch (err) { submit.disabled = false; FindIt.failed(err); return; }
       if (!res.ok) {
+        submit.disabled = false;
         el('handoff-error').textContent = Object.values(res.errors).join(' ');
         el('handoff-error').classList.remove('hidden');
         el(res.errors.spotId ? 'spot' : 'hdate').focus();
@@ -165,15 +180,19 @@
     if (focusPanel) document.getElementById('panel').focus();
   }
 
-  main.addEventListener('click', (e) => {
+  main.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]');
-    if (!b) return;
+    if (!b || b.disabled) return;
     const act = b.dataset.act;
-    const res = act === 'approve' ? store.matches.review(id, true)
-      : act === 'accept' ? store.matches.acceptHandoff(id)
-      : act === 'suspend' ? store.matches.suspend(id)
-      : act === 'reject' ? store.matches.review(id, false)
-      : store.matches.markReturned(id);
+    b.disabled = true;
+    let res;
+    try {
+      res = await (act === 'approve' ? store.matches.review(id, true)
+        : act === 'accept' ? store.matches.acceptHandoff(id)
+        : act === 'suspend' ? store.matches.suspend(id)
+        : act === 'reject' ? store.matches.review(id, false)
+        : store.matches.markReturned(id));
+    } catch (err) { b.disabled = false; FindIt.failed(err); return; }
     FindIt.toast(res.ok ? { approve: 'אישרתם את הפרטים. עכשיו מתאמים החזרה.', reject: 'סימנתם שהפרטים לא תואמים.', suspend: 'התהליך הושהה והועבר למוקד.', accept: 'המקום והמועד אושרו.', returned: res.match && res.match.status === 'returned' ? 'החפץ סומן כהוחזר לבעליו.' : 'האישור נשמר. ממתינים לאישור הצד השני.' }[act] : res.errors.form);
     draw(true);
   });

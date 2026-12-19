@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — מקרים מושהים</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><title>FindIt AI — מקרים מושהים</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <header data-app-header data-back data-title="מקרים מושהים"></header>
 <main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-space-xl flex flex-col gap-space-md" id="main" tabindex="-1"></main>
 <script>
-(function () {
+(async function () {
   const { store, render: R } = FindIt;
   const me = store.auth.currentUser();
   if (!me) return;
@@ -14,12 +14,12 @@
   function button(found, match, label, cls) {
     return '<button class="' + cls + '" data-found="' + R.esc(found) + '" data-match="' + R.esc(match) + '" type="button">' + (armed === found + '|' + match ? 'לחצו שוב לאישור ההחלטה' : label) + '</button>';
   }
+  let cases = [];
   function draw() {
     if (me.role !== 'campus_office') {
       main.innerHTML = R.emptyState('lock', 'המסך לא זמין', 'המסך מיועד למוקד האבידות והמציאות בקמפוס.');
       return;
     }
-    const cases = store.disputes.list();
     main.innerHTML = cases.length ? '<p class="text-on-surface-variant">כמה אנשים טוענים לבעלות על אותו חפץ. השוו את הפרטים לחפץ עצמו לפני החלטה. הפרטים חסויים ואין להעביר אותם.</p>' + cases.map(c =>
       '<section class="rounded-md bg-surface-container-lowest border border-hairline shadow-sm p-space-md flex flex-col gap-space-sm">'
       + '<div class="flex gap-space-sm">' + R.thumb(c.found, 'w-14 h-14') + '<div class="min-w-0"><h2 class="font-headline-sm text-headline-sm">' + R.esc(c.found.title) + '</h2><p class="font-body-sm text-body-sm text-on-surface-variant">' + R.esc(R.place(c.found)) + ' · ' + R.formatDate(c.found.date) + '</p></div></div>'
@@ -33,7 +33,7 @@
       + button(c.found.id, '', 'אף בקשה לא אומתה', R.BTN.danger) + '</section>').join('')
       : R.emptyState('task_alt', 'אין מקרים מושהים', 'כשמוצא לא יצליח להכריע בין כמה טוענים, המקרה יופיע כאן.');
   }
-  main.addEventListener('click', (e) => {
+  main.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-found]');
     if (!b) return;
     const found = b.dataset.found, match = b.dataset.match, key = found + '|' + match;
@@ -43,10 +43,17 @@
       return;
     }
     armed = null;
-    const res = store.disputes.resolve(found, match || null);
-    FindIt.toast(res.ok ? 'ההחלטה נשמרה, והצדדים קיבלו התראה.' : res.errors.form);
+    b.disabled = true;
+    try {
+      const res = await store.disputes.resolve(found, match || null);
+      FindIt.toast(res.ok ? 'ההחלטה נשמרה, והצדדים קיבלו התראה.' : res.errors.form);
+      cases = await store.disputes.list();
+    } catch (err) { FindIt.failed(err); }
     draw(); main.focus();
   });
+  if (me.role === 'campus_office') {
+    try { cases = await store.disputes.list(); } catch (e) { FindIt.failed(e); return; }
+  }
   draw();
 })();
 </script>

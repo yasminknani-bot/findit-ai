@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — בית</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — בית</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <header data-app-header data-title="בית"></header>
 <main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-28 flex flex-col gap-space-lg">
@@ -61,14 +61,32 @@
 </main>
 <nav data-tabbar="home-feed"></nav>
 <script>
-(function () {
+(async function () {
   const { store, render, catalog, agent } = FindIt;
   if (!store.auth.currentUser()) return;
   const R = render;
   document.getElementById('campus-name').textContent = catalog.campus;
 
+  document.getElementById('agent-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = document.getElementById('agent-text').value.trim();
+    if (!text) { document.getElementById('agent-text').focus(); FindIt.toast('כתבו משפט קצר על החפץ.'); return; }
+    const mode = agent.parse(text).fields.type || 'lost';
+    location.href = 'report-item.html?mode=' + mode + '&text=' + encodeURIComponent(text);
+  });
+
+  document.getElementById('categories').innerHTML = catalog.categories.map(c =>
+    '<a class="flex flex-col items-center gap-1.5 shrink-0 min-w-[72px] group" href="search-browse.html?category=' + c.id + '">'
+    + '<span aria-hidden="true" class="w-[60px] h-[60px] rounded-full bg-surface-container-lowest border border-hairline shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors"><span class="material-symbols-outlined text-[26px]">' + c.icon + '</span></span>'
+    + '<span class="font-label-sm text-label-sm text-on-surface">' + R.esc(c.label) + '</span></a>').join('');
+
+  let myMatches, publicReports;
+  try {
+    [myMatches, publicReports] = await store.batch([['matches.listMine'], ['reports.listPublic', [{}]]]);
+  } catch (e) { FindIt.failed(e); return; }
+
   // Most relevant active match for me (either side)
-  const active = store.matches.listMine().filter(m => ['possible', 'claimed', 'more_info', 'approved'].includes(m.status));
+  const active = myMatches.filter(m => ['possible', 'claimed', 'more_info', 'approved'].includes(m.status));
   if (active.length) {
     const m = active[0];
     const mine = m.role === 'owner' ? m.lost : m.found;
@@ -85,23 +103,10 @@
       + '</section>';
   }
 
-  document.getElementById('categories').innerHTML = catalog.categories.map(c =>
-    '<a class="flex flex-col items-center gap-1.5 shrink-0 min-w-[72px] group" href="search-browse.html?category=' + c.id + '">'
-    + '<span aria-hidden="true" class="w-[60px] h-[60px] rounded-full bg-surface-container-lowest border border-hairline shadow-sm flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-colors"><span class="material-symbols-outlined text-[26px]">' + c.icon + '</span></span>'
-    + '<span class="font-label-sm text-label-sm text-on-surface">' + R.esc(c.label) + '</span></a>').join('');
-
-  const recent = store.reports.listPublic().slice(0, 5);
+  const recent = publicReports.slice(0, 5);
   document.getElementById('recent').innerHTML = recent.length
     ? recent.map(r => R.reportCard(r, { actions: R.publicActions(r) })).join('')
     : R.emptyState('inventory_2', 'עוד אין דיווחים', 'היו הראשונים לדווח על חפץ שאבד או נמצא.');
-
-  document.getElementById('agent-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const text = document.getElementById('agent-text').value.trim();
-    if (!text) { document.getElementById('agent-text').focus(); FindIt.toast('כתבו משפט קצר על החפץ.'); return; }
-    const mode = agent.parse(text).fields.type || 'lost';
-    location.href = 'report-item.html?mode=' + mode + '&text=' + encodeURIComponent(text);
-  });
 })();
 </script>
 </body></html>
