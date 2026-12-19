@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><meta content="true" name="findit-public"/><title>FindIt AI — התחברות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><meta content="true" name="findit-public"/><title>FindIt AI — התחברות</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <main class="mx-auto w-full max-w-md px-margin-mobile pt-safe pb-space-xl flex flex-col gap-space-lg">
 
@@ -50,7 +50,7 @@
 <!-- Demo notice -->
 <section class="rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant p-space-md flex items-start gap-space-sm">
 <span aria-hidden="true" class="material-symbols-outlined text-[20px] shrink-0">info</span>
-<p class="font-body-sm text-body-sm">זו גרסת הדגמה: הנתונים נשמרים רק בדפדפן הזה, וההתחברות לא מאובטחת. אל תשתמשו בסיסמה אמיתית.</p>
+<p class="font-body-sm text-body-sm">זו גרסת הדגמה: הדיווחים נשמרים בשרת ומשותפים לכל המשתמשים, ואפשר לאפס אותם לנתוני הדמו מחשבון דמו. אל תשתמשו בסיסמה שאתם משתמשים בה במקום אחר.</p>
 </section>
 
 <!-- Demo accounts -->
@@ -64,7 +64,7 @@
 
 </main>
 <script>
-(function () {
+(async function () {
   const store = FindIt.store;
   const next = FindIt.param('next');
   const safeNext = next && /^[\w-]+\.html(\?[\w=&-]*)?$/.test(next) ? next : 'home-feed.html';
@@ -130,25 +130,34 @@
       if (res.ok) location.replace(safeNext);
       else showErrors(res.errors);
     } catch (err) {
-      showErrors({ form: err.message === 'storage-full' ? 'אין מקום לשמור נתונים בדפדפן.' : 'משהו השתבש. נסו שוב.' });
+      showErrors({ form: 'משהו השתבש. נסו שוב.' });
     } finally {
       submitBtn.disabled = false;
     }
   });
 
   const ROLE = { student: 'חשבון סטודנט', campus_office: 'מוקד האבידות בקמפוס' };
-  const ICON = { 'u-lost': 'search', 'u-found': 'front_hand', 'u-office': 'account_balance' };
+  const ICON = { 'lost@demo.findit': 'search', 'found@demo.findit': 'front_hand', 'office@demo.findit': 'account_balance' };
   const list = document.getElementById('demo-list');
-  store.auth.listDemoUsers().forEach(u => {
+  let demoUsers = [];
+  try { demoUsers = await store.auth.listDemoUsers(); }
+  catch (err) { list.textContent = 'לא הצלחנו לטעון את חשבונות הדמו. בדקו את החיבור לאינטרנט.'; }
+  demoUsers.forEach(u => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'w-full min-h-[56px] flex items-center gap-space-sm text-right bg-surface-container-lowest border border-hairline rounded-md px-space-md py-2 hover:shadow-hover transition-shadow';
     btn.innerHTML = '<span aria-hidden="true" class="w-9 h-9 rounded-full bg-primary-fixed text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]"></span></span>'
       + '<span class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-on-surface"></span><span class="font-body-sm text-body-sm text-on-surface-variant" dir="ltr"></span></span>';
-    btn.querySelector('.material-symbols-outlined').textContent = ICON[u.id] || 'person';
+    btn.querySelector('.material-symbols-outlined').textContent = ICON[u.email] || 'person';
     btn.querySelector('.font-label-lg').textContent = u.displayName.replace(/^דמו:\s*/, '') + ' · ' + ROLE[u.role];
     btn.querySelector('[dir="ltr"]').textContent = u.email;
-    btn.addEventListener('click', () => { if (store.auth.switchDemoUser(u.id).ok) location.replace(safeNext); });
+    btn.addEventListener('click', async () => {
+      list.querySelectorAll('button').forEach(b => b.disabled = true);
+      const res = await store.auth.switchDemoUser(u.email);
+      if (res.ok) { location.replace(safeNext); return; }
+      list.querySelectorAll('button').forEach(b => b.disabled = false);
+      showErrors(res.errors);
+    });
     list.appendChild(btn);
   });
 })();

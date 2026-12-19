@@ -1,5 +1,9 @@
 # secrets
 .env
+.env.*
+# Neon CLI local context (project link) and dependencies
+.neon
+node_modules/
 *.key
 .claude/remote/
 .claude/launcher-settings.json

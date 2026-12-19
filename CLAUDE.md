@@ -6,7 +6,7 @@ Product definition (problem, users, survey, success metrics, MVP scope): `docs/p
 MVP work plan (decisions, data model, matching rules; stages 0–1 and the simplified MVP are done): `docs/mvp-plan.md`. Tick its checkboxes as work is done.
 
 The project has four parts:
-1. **App (MVP)**: a working mobile web app in plain HTML + Tailwind CDN, data in `localStorage`. Run: `start app\index.html`.
+1. **App (MVP)**: a working mobile web app in plain HTML + Tailwind CDN. The backend is Neon: Neon Auth for sign-in, Postgres for data, and a Neon Function `api` that runs `store.js` on the server (`server/README.md`).
 2. **Marketing sites** (אתרי תדמית): three alternative versions, each a Claude Design canvas with one responsive, interactive page.
 3. **Prompts and screenshots**: for rebuilding the sites in other tools (Stitch, etc.).
 4. **Claude Code setup**: subagents, a sound hook, and a Stitch MCP brief.
@@ -20,7 +20,7 @@ stitch-brief.md           brief for an alternative site in Google Stitch
 docs/
   product-definition.md   Hebrew product spec (problem, users, survey, MVP scope)
   mvp-plan.md             work plan, data model, matching rules, what's done
-app/                      the MVP (open app/index.html)
+app/                      the MVP (serve it over http, see "Run the app")
   index.html              entry: redirects to home (and to login when signed out)
   login.html              login / register / demo quick login
   home-feed.html          home
@@ -37,20 +37,30 @@ app/                      the MVP (open app/index.html)
     base.css              base styles
     ui.js                 auth guard, routes, header + tab bar, toast, unread badges
   js/
-    store.js              data layer: auth, reports, matching, claims, notifications
-    adapter-local.js      localStorage adapter (swap for a server adapter later)
-    match.js              match scoring (weights, 60% threshold)
-    agent.js              simulated AI agent (Hebrew sentence -> form fields)
+    config.js             public URLs of Neon Auth and the api function (no keys)
+    api.js                browser: Neon Auth sign-in + FindIt.store, async calls to the api function
+    store.js              data layer: reports, matching, claims, notifications (runs on the SERVER now)
+    adapter-local.js      in-memory/localStorage adapter (used by the tests)
+    match.js              match scoring (weights, 60% threshold), server side
+    agent.js              simulated AI agent (Hebrew sentence -> form fields), browser side
     render.js             cards, status chips, tab bar HTML
-    data/catalog.js       categories, colors, buildings (placeholder), hand-off spots
-    data/seed.js          demo accounts and demo reports
+    data/catalog.js       categories, colors, buildings (placeholder), hand-off spots (browser and server)
+    data/seed.js          demo accounts and demo reports (server side)
   screens/                old screenshots of the pre-MVP prototype (reference only)
+server/                   the Neon backend (server/README.md)
+  schema.sql              tables: users, reports, secrets, matches, claims, notifications
+  migrate.mjs             applies schema.sql
+  seed-demo.mjs           creates the 4 demo accounts in Neon Auth and loads seed.js
+  api/index.mjs           the `api` Neon Function: JWT check, Postgres, lock, write-back
+  api/core.js             runs store.js for one user (no HTTP/Postgres; tested)
+  .env                    DATABASE_URL (git-ignored, never commit)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
   match.test.js           scoring rules
   agent.test.js           agent parsing
   disputes.test.js        several claimants, campus office
   store.test.js           auth, privacy, full report -> match -> claim -> returned flow
+  api-core.test.js        the server: requests, users rows, resetDemo, privacy of results, flow over rows
 sites/v1-clean/project/        canvas.json + Main.dc.html  (marketing site, version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
 sites/v3-noticeboard/project/  canvas.json + Main.dc.html  (version 3)
@@ -64,19 +74,28 @@ The canvases live on claude.ai. The `sites/` folders are snapshots of their file
 
 ### Run the app
 
-No build and no server: the screens open straight from disk. Internet is needed for Tailwind and the fonts.
+No build step. The screens must be served over http(s), not opened from disk. Neon Auth accepts only trusted origins: the two GitHub Pages domains and localhost. Internet is needed for Neon, Tailwind and the fonts.
 
-Windows (PowerShell), from the repository folder:
+Locally (Windows PowerShell, macOS or Linux), from the repository folder:
 
 ```
-git checkout main
-git pull
-start app\index.html
+npx serve app -l 3000          # or: python -m http.server 3000 --directory app
 ```
 
-macOS: `open app/index.html`. Linux: `xdg-open app/index.html`. Or double-click `app/index.html`.
+Then open http://localhost:3000. Online, publish `app/` with GitHub Pages under `https://yasminknani-bot.github.io/...` or `https://zinamhameed.github.io/...`.
 
-The login screen opens first. One-click demo accounts: "מי שאיבד", "מי שמצא", "טוען נוסף", "מוקד האבידות" (`lost@demo.findit`, `found@demo.findit`, `lost2@demo.findit`, `office@demo.findit`, password `demo1234`). Demo data can be reset in profile settings.
+The login screen opens first. Sign-in and registration go through Neon Auth. The one-click demo accounts are real Neon Auth users:
+
+| Button | Email |
+|---|---|
+| "מי שאיבד" | `lost@demo.findit` |
+| "מי שמצא" | `found@demo.findit` |
+| "טוען נוסף" | `lost2@demo.findit` |
+| "מוקד האבידות" | `office@demo.findit` |
+
+The password for all four is `demo1234`.
+
+Data is shared by everyone who uses the app. "Reset demo data" in profile settings rebuilds it from `seed.js`, and it is allowed from demo accounts only.
 
 ### Run the tests
 
@@ -86,14 +105,24 @@ Needs Node.js 21 or newer (Node expands the glob itself, so the same command wor
 node --test tests/*.test.js
 ```
 
-Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and the full report → match → claim → approve → returned flow). They run in Node with an in-memory storage and a fixed clock; no browser needed.
+Tests cover:
+- the scoring rules and the agent;
+- the store: auth, privacy, search, and the full report → match → claim → approve → returned flow;
+- the server core (`server/api/core.js`): request checks, users rows, `resetDemo` with Neon Auth ids, no owner ids or secrets in results, and a multi-user flow through the database row format.
+
+They run in Node with an in-memory storage and a fixed clock. They need no browser, network or database.
 
 ### Where to change what
 
 | To change | Edit |
 |---|---|
-| Buildings, categories, colors, hand-off spots | `app/js/data/catalog.js` (buildings are placeholders; keep ids stable) |
-| Demo accounts and demo reports | `app/js/data/seed.js`, then bump `SCHEMA_VERSION` in `app/js/store.js` so browsers reseed |
+| Buildings, categories, colors, hand-off spots | `app/js/data/catalog.js` (buildings are placeholders; keep ids stable), then redeploy |
+| Demo reports | `app/js/data/seed.js`, redeploy, then "reset demo data" (or `node server/seed-demo.mjs`) |
+| Demo accounts | `seed.js` **and** `DEMO_EMAILS` in `server/api/index.mjs`, redeploy, then `node server/seed-demo.mjs` |
+| Database tables | `server/schema.sql` + `TABLES` in `server/api/core.js`, then `node --env-file=server/.env server/migrate.mjs` |
+| What the browser may call | `ACTIONS` / `PUBLIC` / `READ_ONLY` in `server/api/core.js` and `FindIt.store` in `app/js/api.js` |
+| Sign-in, session, JWT | `app/js/api.js` (Neon Auth) and `authUser` in `server/api/index.mjs` |
+| Backend URLs | `app/js/config.js` |
 | Match weights and the 60% threshold | `WEIGHTS` / `THRESHOLD` in `app/js/match.js` (update `tests/match.test.js` and the table in `docs/mvp-plan.md`) |
 | Words the AI agent understands | the word tables in `app/js/agent.js` |
 | Notification texts | `TEXT` in `app/js/store.js` |
@@ -101,7 +130,8 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 | Card and status-chip look, tab bar | `app/js/render.js` |
 | Header, routes, sign-in redirect | `app/assets/ui.js` |
 | Colors, radii, fonts | `app/assets/tailwind-config.js` (keep in sync with `DESIGN.md`) |
-| Storage backend (server later) | write an adapter with the shape of `app/js/adapter-local.js` and pass it to `createStore` |
+
+Anything under `app/js/store.js`, `match.js`, `catalog.js`, `seed.js` or `server/api/` runs in the function. Changing one of them needs `neon functions deploy api --src server/api`; see `server/README.md`.
 
 ### Screens
 
@@ -121,12 +151,21 @@ Tests cover: scoring rules, the agent, and the store (auth, privacy, search, and
 
 ### How it fits together
 
-- Every screen loads, in order: Rubik + Material Symbols, `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/adapter-local.js`, `js/data/catalog.js`, `js/data/seed.js`, `js/match.js`, `js/agent.js`, `js/store.js`, `js/render.js`, `assets/ui.js`. Don't inline the Tailwind config. Use `FindIt.toast()` instead of `alert()`.
-- JS files are classic scripts (so `file://` works) that attach to `window.FindIt` and also export for Node tests.
-- Screens read and write only through `FindIt.store`. Public reads have no `ownerId` and no secrets; a match opens only for its two participants; claim details are seen only by them, and by the campus office after the finder suspends a dispute.
+- Every screen loads, in order: Rubik + Material Symbols, `assets/base.css`, the Tailwind CDN, `assets/tailwind-config.js`, then `js/config.js`, `js/data/catalog.js`, `js/agent.js`, `js/api.js`, `js/render.js`, `assets/ui.js`. Don't inline the Tailwind config. Use `FindIt.toast()` instead of `alert()`.
+- JS files are classic scripts that attach to `window.FindIt` and also export for Node (tests and the function bundle).
+- Screens read and write only through `FindIt.store` (`js/api.js`), and every method returns a Promise:
+  - Screen scripts are `async` IIFEs, and they show failures with `FindIt.failed(e)`.
+  - A screen that needs several things sends one request: `store.batch([['matches.listMine'], ['reports.listPublic', [{}]]])`.
+  - Attach handlers that need no data, such as log out, before the first `await`.
+  - `store.auth.currentUser()` stays synchronous. It reads the cached session (`localStorage` key `findit.auth`: user + JWT, never a password).
+- Privacy is enforced on the server:
+  - Public reads have no `ownerId` and no secrets.
+  - A match opens only for its two participants.
+  - Claim details are seen only by those two, and by the campus office after the finder suspends a dispute.
+  - The browser never receives the raw tables.
 - `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), adds a skip link to `<main>` and an accessibility-statement footer after it (skipped when `<main>` already links to the statement), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
 - Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
-- Seed data is rebuilt when `SCHEMA_VERSION` in `store.js` changes. Matches are computed by `match.js`, not seeded.
+- Seed data is loaded by `resetDemo` on the server, which maps the seed ids (`u-lost`, …) to the demo accounts' Neon Auth ids by email. Matches are computed by `match.js`, not seeded. `SCHEMA_VERSION` only matters to the local store used in tests.
 
 Bottom tab bar (right → left): בית · חיפוש ומאגר · (+) דיווח חדש · התאמות · הדיווחים שלי.
 
@@ -194,7 +233,8 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 **Git:** this folder is a git repository (`main`).
 - Commit after every meaningful change.
 - Remote: `github.com/yasminknani-bot/findit-ai`. Work goes on a branch and reaches `main` through a pull request.
-- Run the tests before every commit that touches `app/js/`.
+- Run the tests before every commit that touches `app/js/` or `server/`.
+- Never commit `server/.env`, connection strings, API keys or real passwords. The demo password `demo1234` is the only exception, because it is public by design.
 
 ## Conventions (all parts)
 
@@ -234,8 +274,9 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 
 ## Known limits of the MVP
 
-- Data lives in one browser (`localStorage`): two phones don't see each other's reports. A real pilot needs a server adapter (see `docs/mvp-plan.md`).
-- Login is a demo: SHA-256 with salt in the browser, not secure. Privacy rules are enforced in `store.js`, not by a server.
+- Each api request loads every table, photos included, and writes run one at a time under one lock. That is fine for a pilot, not for a large campus.
+- Sign-in uses Neon Auth's cookie, which is partitioned and third-party. Safari with strict tracking prevention may block it.
+- Pages opened from disk (`file://`) can't sign in. Serve them over http.
 - Buildings and hand-off spots in `js/data/catalog.js` are placeholders until the real Mount Scopus list arrives.
 - Not built: 30-day archive, editing a report, satisfaction survey.
-- Photos are stored as downscaled data URLs; many photos can fill `localStorage` (the form shows an error).
+- Photos are stored as downscaled data URLs in `reports.photo`. A request is capped at 3 MB.

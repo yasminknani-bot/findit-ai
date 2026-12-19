@@ -1,0 +1,15 @@
+{
+  "name": "findit-api",
+  "private": true,
+  "type": "commonjs",
+  "description": "FindIt AI api Neon Function: runs app/js/store.js on the server behind Neon Auth",
+  "scripts": {
+    "migrate": "node --env-file=.env migrate.mjs",
+    "deploy": "neon functions deploy api --src api",
+    "seed": "node seed-demo.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "jose": "^6.3.1"
+  }
+}

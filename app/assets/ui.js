@@ -1,5 +1,5 @@
 /* FindIt AI — shared UI: auth guard, navigation, current user, unread badges, toast.
-   Load after js/store.js. Pages that don't need sign-in declare
+   Load after js/api.js. Pages that don't need sign-in declare
    <meta name="findit-public" content="true"> before this script. */
 (function (root) {
   var FindIt = root.FindIt = root.FindIt || {};
@@ -123,8 +123,10 @@
   }
 
   function renderBadges() {
-    if (!store || !store.auth.currentUser()) return;
-    var n = store.notifications.unreadCount();
+    if (!store || !store.auth.currentUser()) return Promise.resolve();
+    return store.notifications.unreadCount().then(showBadges, function () { /* the page itself reports errors */ });
+  }
+  function showBadges(n) {
     document.querySelectorAll('[data-unread-count]').forEach(function (el) {
       el.textContent = n > 9 ? '9+' : String(n);
       el.classList.toggle('hidden', n === 0);
@@ -135,12 +137,6 @@
     });
   }
   FindIt.refreshBadges = renderBadges;
-
-  function storageNotice() {
-    if (FindIt.storagePersistent === false) {
-      FindIt.toast('הדפדפן חוסם שמירת נתונים, לכן מה שתזינו יימחק כשתסגרו את הדף.');
-    }
-  }
 
   /* Skip link (first focusable element, shown only on keyboard focus) and an
      accessibility-statement footer after <main>. The footer sits outside <main>
@@ -184,6 +180,9 @@
     wireNav();
     renderUser();
     renderBadges();
-    storageNotice();
+    /* Neon Auth rejects pages opened from disk (their origin is "null") */
+    if (location.protocol === 'file:') {
+      FindIt.toast('האפליקציה צריכה לרוץ מכתובת אינטרנט (או מ-localhost) ולא מקובץ במחשב. ההוראות ב-CLAUDE.md.');
+    }
   });
 })(window);

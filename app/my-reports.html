@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — הדיווחים שלי</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/adapter-local.js"></script><script src="js/data/catalog.js"></script><script src="js/data/seed.js"></script><script src="js/match.js"></script><script src="js/agent.js"></script><script src="js/store.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
+<html dir="rtl" lang="he"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><title>FindIt AI — הדיווחים שלי</title><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&amp;display=swap" rel="stylesheet"/><link href="assets/base.css" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script src="assets/tailwind-config.js"></script><script src="js/config.js"></script><script src="js/data/catalog.js"></script><script src="js/agent.js"></script><script src="js/api.js"></script><script src="js/render.js"></script><script src="assets/ui.js"></script></head>
 <body class="bg-surface text-on-surface font-body-md text-body-md min-h-screen">
 <header data-app-header data-title="הדיווחים שלי"></header>
 <main class="mx-auto w-full max-w-md px-margin-mobile pt-20 pb-28 flex flex-col gap-space-md">
@@ -13,7 +13,7 @@
 </main>
 <nav data-tabbar="my-reports"></nav>
 <script>
-(function () {
+(async function () {
   const { store, render: R } = FindIt;
   if (!store.auth.currentUser()) return;
   const $ = (id) => document.getElementById(id);
@@ -27,9 +27,18 @@
   ];
   let current = 'all';
   let armed = null; // report id waiting for a second "close" click
+  let mine = [], myMatches = [], secrets = {};
+
+  // Two requests: my reports and matches, then the secret marks of those reports (owner only)
+  async function load() {
+    [mine, myMatches] = await store.batch([['reports.listMine'], ['matches.listMine']]);
+    const list = mine.length ? await store.batch(mine.map(r => ['reports.getMySecret', [r.id]])) : [];
+    secrets = {};
+    mine.forEach((r, i) => { secrets[r.id] = list[i]; });
+  }
 
   function actions(r) {
-    const matches = store.matches.forReport(r.id).filter(m => m.status !== 'rejected');
+    const matches = myMatches.filter(m => (m.lost.id === r.id || m.found.id === r.id) && m.status !== 'rejected');
     let html = '';
     if (matches.length) {
       const best = matches[0];
@@ -40,13 +49,12 @@
       html += '<button class="' + R.BTN.danger + '" data-close="' + R.esc(r.id) + '" type="button">'
         + (armed === r.id ? 'לחצו שוב לסגירה' : 'סגירת הדיווח') + '</button>';
     }
-    const secret = store.reports.getMySecret(r.id);
+    const secret = secrets[r.id];
     if (secret) html += '<p class="w-full font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><span aria-hidden="true" class="material-symbols-outlined text-[16px]">lock</span><span>הסימן הסודי (גלוי רק לכם): ' + R.esc(secret) + '</span></p>';
     return html;
   }
 
   function draw() {
-    const mine = store.reports.listMine();
     $('filters').innerHTML = FILTERS.map(([id, label, fn]) => {
       const n = mine.filter(fn).length, on = id === current;
       return '<button aria-pressed="' + on + '" class="shrink-0 min-h-[44px] px-3 rounded-full font-label-md text-label-md '
@@ -62,7 +70,7 @@
           '<a class="' + R.BTN.primary + ' mt-space-xs" href="report-item.html">דיווח חדש</a>');
   }
 
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const f = e.target.closest('[data-filter]');
     if (f) { current = f.dataset.filter; armed = null; draw(); return; }
     const c = e.target.closest('[data-close]');
@@ -70,10 +78,15 @@
     const id = c.dataset.close;
     if (armed !== id) { armed = id; draw(); document.querySelector('[data-close="' + id + '"]').focus(); return; }
     armed = null;
-    store.reports.close(id);
-    FindIt.toast('הדיווח נסגר והוסר מהחיפוש.');
+    c.disabled = true;
+    try {
+      const res = await store.reports.close(id);
+      FindIt.toast(res.ok ? 'הדיווח נסגר והוסר מהחיפוש.' : 'אי אפשר לסגור את הדיווח הזה עכשיו.');
+      await load();
+    } catch (err) { FindIt.failed(err); }
     draw();
   });
+  try { await load(); } catch (e) { FindIt.failed(e); return; }
   draw();
 })();
 </script>
