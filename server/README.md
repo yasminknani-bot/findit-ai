@@ -58,6 +58,20 @@ node server/seed-demo.mjs
 
 The seed script is safe to run again. It signs in to accounts that already exist, and it resets the demo data.
 
+A reset loads two sets of data:
+- the demo story from `app/js/data/seed.js`: 4 demo accounts and 9 reports;
+- the synthetic static data from `app/js/data/synthetic.js`: 35 reports and 8 synthetic owners with no real names and `.invalid` emails.
+
+After a reset the tables hold:
+- users: 12
+- reports: 44
+- secrets: 9
+- matches: 13
+- claims: 0
+- notifications: 28
+
+Registered users keep their accounts, but their reports are deleted.
+
 ## Redeploy after changing store.js, match.js, catalog.js, seed.js or server/api
 
 ```

@@ -85,17 +85,19 @@ test('resetDemo loads seed.js with the Neon Auth ids, and only a demo account ma
   call(db, 'dana', 'auth.me');
   assert.throws(() => call(db, 'dana', 'resetDemo'), { code: 'demo-accounts-only' });
   call(db, 'lost', 'resetDemo');
-  assert.equal(db.reports.length, 9);
-  assert.ok(db.reports.every((r) => r.ownerId.startsWith('a-')));
-  assert.ok(db.notifications.every((n) => n.userId.startsWith('a-')));
-  assert.equal(db.matches.length, 1);
-  assert.equal(db.matches[0].score, 88);
+  const seedReports = db.reports.filter((r) => !r.id.startsWith('syn-'));  /* synthetic.js: tests/synthetic.test.js */
+  assert.equal(seedReports.length, 9);
+  assert.ok(seedReports.every((r) => r.ownerId.startsWith('a-')));
+  assert.ok(db.notifications.every((n) => n.userId.startsWith('a-') || n.userId.startsWith('syn-u')));
+  const demoMatches = db.matches.filter((m) => !m.lostId.startsWith('syn-'));
+  assert.equal(demoMatches.length, 1);
+  assert.equal(demoMatches[0].score, 88);
   assert.ok(db.users.some((u) => u.id === 'a-dana'));            /* registered users keep their account */
   assert.equal(call(db, null, 'auth.listDemoUsers').length, 4);
   /* a second reset rebuilds instead of piling up */
+  const counts = [db.users.length, db.reports.length, db.matches.length];
   call(db, 'found', 'resetDemo');
-  assert.equal(db.reports.length, 9);
-  assert.equal(db.matches.length, 1);
+  assert.deepEqual([db.users.length, db.reports.length, db.matches.length], counts);
 });
 
 test('resetDemo fails cleanly when a demo account is missing in Neon Auth', () => {

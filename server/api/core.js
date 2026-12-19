@@ -10,6 +10,7 @@
 'use strict';
 const catalog = require('../../app/js/data/catalog.js');
 const seed = require('../../app/js/data/seed.js');
+const synthetic = require('../../app/js/data/synthetic.js');
 const matcher = require('../../app/js/match.js');
 const { createStore } = require('../../app/js/store.js');
 
@@ -173,12 +174,14 @@ function provision(data, authUser, nowIso) {
 }
 
 /* Reset: the seed data from seed.js with its user ids (u-lost, ...) replaced by the Neon Auth ids
-   of the demo accounts. Registered (non-demo) users keep their accounts; everything else is
-   rebuilt, like "reset demo data" did in the browser. demoAuthUsers: [{ id, email }]. */
+   of the demo accounts, plus the synthetic reports from synthetic.js and their synthetic owners.
+   Registered (non-demo) users keep their accounts; everything else is rebuilt, like "reset demo
+   data" did in the browser. demoAuthUsers: [{ id, email }]. */
 function seedFor(demoAuthUsers, keepUsers) {
   return {
     build(now) {
       const data = seed.build(now);
+      const extra = synthetic.build(now);
       const idOf = {};
       data.users.forEach((u) => {
         const a = demoAuthUsers.find((x) => String(x.email).toLowerCase() === u.email);
@@ -188,8 +191,13 @@ function seedFor(demoAuthUsers, keepUsers) {
       const map = (id) => idOf[id] || id;
       data.users = data.users.map((u) => ({ id: map(u.id), email: u.email, displayName: u.displayName,
         role: u.role, demo: true, createdAt: u.createdAt }))
-        .concat(keepUsers.filter((u) => !u.demo && !Object.values(idOf).includes(u.id)));
+        .concat(extra.users);
+      const taken = new Set(data.users.map((u) => u.id));
+      const takenEmail = new Set(data.users.map((u) => u.email));
+      data.users = data.users.concat(keepUsers.filter((u) => !u.demo && !taken.has(u.id) && !takenEmail.has(u.email)));
       data.reports.forEach((r) => { r.ownerId = map(r.ownerId); });
+      data.reports = data.reports.concat(extra.reports);
+      data.secrets = data.secrets.concat(extra.secrets);
       data.notifications.forEach((n) => { n.userId = map(n.userId); });
       return data;
     }

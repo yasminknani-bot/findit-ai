@@ -46,6 +46,7 @@ app/                      the MVP (serve it over http, see "Run the app")
     render.js             cards, status chips, tab bar HTML
     data/catalog.js       categories, colors, buildings (placeholder), hand-off spots (browser and server)
     data/seed.js          demo accounts and demo reports (server side)
+    data/synthetic.js     35 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   screens/                old screenshots of the pre-MVP prototype (reference only)
 server/                   the Neon backend (server/README.md)
   schema.sql              tables: users, reports, secrets, matches, claims, notifications
@@ -61,6 +62,7 @@ tests/
   disputes.test.js        several claimants, campus office
   store.test.js           auth, privacy, full report -> match -> claim -> returned flow
   api-core.test.js        the server: requests, users rows, resetDemo, privacy of results, flow over rows
+  synthetic.test.js       synthetic data: coverage, no contact details, the matches it gives
 sites/v1-clean/project/        canvas.json + Main.dc.html  (marketing site, version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
 sites/v3-noticeboard/project/  canvas.json + Main.dc.html  (version 3)
@@ -118,6 +120,7 @@ They run in Node with an in-memory storage and a fixed clock. They need no brows
 |---|---|
 | Buildings, categories, colors, hand-off spots | `app/js/data/catalog.js` (buildings are placeholders; keep ids stable), then redeploy |
 | Demo reports | `app/js/data/seed.js`, redeploy, then "reset demo data" (or `node server/seed-demo.mjs`) |
+| Synthetic static data | `app/js/data/synthetic.js` (`tests/synthetic.test.js` checks coverage, privacy, and that it doesn't match the demo story), then the same redeploy and reset |
 | Demo accounts | `seed.js` **and** `DEMO_EMAILS` in `server/api/index.mjs`, redeploy, then `node server/seed-demo.mjs` |
 | Database tables | `server/schema.sql` + `TABLES` in `server/api/core.js`, then `node --env-file=server/.env server/migrate.mjs` |
 | What the browser may call | `ACTIONS` / `PUBLIC` / `READ_ONLY` in `server/api/core.js` and `FindIt.store` in `app/js/api.js` |
@@ -165,6 +168,10 @@ Anything under `app/js/store.js`, `match.js`, `catalog.js`, `seed.js` or `server
   - The browser never receives the raw tables.
 - `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), adds a skip link to `<main>` and an accessibility-statement footer after it (skipped when `<main>` already links to the statement), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
 - Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
+- `resetDemo` also loads `synthetic.js`:
+  - 35 made-up reports from the last 30 days, covering every category, color and building.
+  - 12 possible matches among them.
+  - 8 owners named "חשבון בדיקה 01–08", with emails under the reserved `findit.invalid` domain. They have no Neon Auth user, so they can't sign in.
 - Seed data is loaded by `resetDemo` on the server, which maps the seed ids (`u-lost`, …) to the demo accounts' Neon Auth ids by email. Matches are computed by `match.js`, not seeded. `SCHEMA_VERSION` only matters to the local store used in tests.
 
 Bottom tab bar (right → left): בית · חיפוש ומאגר · (+) דיווח חדש · התאמות · הדיווחים שלי.
