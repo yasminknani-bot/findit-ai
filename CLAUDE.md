@@ -58,6 +58,7 @@ backend/                  the Neon backend (backend/README.md)
     seed.js               demo accounts and demo reports (server side)
     synthetic.js          50 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   .env                    DATABASE_URL (git-ignored, never commit)
+e2e/                      Playwright browser tests (read-only; local servers or BASE_URL)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
   match.test.js           scoring rules
@@ -116,6 +117,17 @@ Tests cover:
 - the server core (`backend/api/core.js`): request checks, users rows, `resetDemo` with Neon Auth ids, no owner ids or secrets in results, and a multi-user flow through the database row format.
 
 They run in Node with an in-memory storage and a fixed clock. They need no browser, network or database.
+
+### Run the browser tests
+
+```
+npm ci --prefix e2e
+npm test --prefix e2e
+```
+
+- With `BASE_URL=<site url>` they test a deployed site. Without it both servers start locally, which needs `npm ci` in the root and `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `ALLOWED_ORIGINS`, `AUTH_URL` and `API_URL` in `backend/.env` (dev database).
+- They use Microsoft Edge. Set `PW_CHANNEL=chrome` for Chrome.
+- They only read data, so they are safe on every environment.
 
 ### Where to change what
 
