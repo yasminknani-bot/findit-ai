@@ -20,6 +20,7 @@ stitch-brief.md           brief for an alternative site in Google Stitch
 docs/
   product-definition.md   Hebrew product spec (problem, users, survey, MVP scope)
   mvp-plan.md             work plan, data model, matching rules, what's done
+  contributions/zina.md   README of Zina's fork: her part, her sites and environments
 start.mjs                 Railway entry point: SERVICE picks frontend or backend
 frontend/                 the MVP (serve it over http, see "Run the app")
   server.mjs              static server for Railway
