@@ -241,6 +241,20 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 - Commit after every meaningful change.
 - Remote: `github.com/yasminknani-bot/findit-ai`. Work goes on a branch and reaches `main` through a pull request.
 - Run the tests before every commit that touches `app/js/` or `server/`.
+- Branches: `main` is production, `dev` is for trying changes. Every new feature gets its own branch from `dev`.
+- After building a feature, run the unit tests and an end-to-end regression of the report -> match -> claim -> returned flow.
+- Run a security review (`/security-review`) before opening the pull request. Open it only after the tests, the regression and the review pass.
+
+## Railway
+
+Two services from this repository, both with start command `npm start`:
+
+| Service | Variables |
+|---|---|
+| `backend` | `SERVICE=backend`, `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `ALLOWED_ORIGINS` (the frontend URL) |
+| `frontend` | `SERVICE=frontend`, `AUTH_URL` (same as `NEON_AUTH_BASE_URL`), `API_URL` (the backend URL) |
+
+The frontend URL must also be a trusted domain in Neon Auth. The `dev` environment uses the Neon branch `dev`.
 - Never commit `server/.env`, connection strings, API keys or real passwords. The demo password `demo1234` is the only exception, because it is public by design.
 
 ## Conventions (all parts)
