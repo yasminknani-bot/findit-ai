@@ -1,11 +1,11 @@
-/* Serves app/ (the frontend) on Railway. js/config.js is built from AUTH_URL and API_URL,
+/* Serves this folder (the frontend) on Railway. js/config.js is built from AUTH_URL and API_URL,
    so dev and production point at their own backend without a code change. */
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../app/', import.meta.url));
+const root = fileURLToPath(new URL('./', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.png': 'image/png' };
 const { AUTH_URL, API_URL } = process.env;

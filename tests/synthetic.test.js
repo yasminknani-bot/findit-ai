@@ -1,8 +1,8 @@
-/* The synthetic static data (app/js/data/synthetic.js): coverage, privacy, and the matches it gives. */
+/* The synthetic static data (backend/lib/synthetic.js): coverage, privacy, and the matches it gives. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const synthetic = require('../app/js/data/synthetic.js');
-const core = require('../server/api/core.js');
+const synthetic = require('../backend/lib/synthetic.js');
+const core = require('../backend/api/core.js');
 const { catalog, NOW, DAY } = require('./helpers.js');
 
 const data = synthetic.build(NOW);
