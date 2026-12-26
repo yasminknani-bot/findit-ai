@@ -1,10 +1,10 @@
-/* Applies server/schema.sql to the database in DATABASE_URL.
-   Run from the repository folder: node --env-file=server/.env server/migrate.mjs */
+/* Applies backend/schema.sql to the database in DATABASE_URL.
+   Run from the repository folder: node --env-file=backend/.env backend/migrate.mjs */
 import { Pool } from '@neondatabase/serverless';
 import { readFileSync } from 'node:fs';
 
 if (!process.env.DATABASE_URL) {
-  console.error('DATABASE_URL is missing. Create server/.env (see server/README.md).');
+  console.error('DATABASE_URL is missing. Create backend/.env (see backend/README.md).');
   process.exit(1);
 }
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });

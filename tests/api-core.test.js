@@ -1,9 +1,9 @@
-/* The api Neon Function without HTTP or Postgres: server/api/core.js.
+/* The api Neon Function without HTTP or Postgres: backend/api/core.js.
    A tiny in-memory "database" keeps rows between calls, the way Postgres does, so every call goes
    through the same row <-> object mapping and diff that the function uses. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const core = require('../server/api/core.js');
+const core = require('../backend/api/core.js');
 const { NOW } = require('./helpers.js');
 
 const AUTH = {
@@ -134,7 +134,7 @@ test('full flow over several requests: claim, approve, hand-off, both confirm', 
   assert.equal(view.claim.details, 'מדבקת כוכב כסוף על הקשת');
   assert.ok(call(db, 'found', 'matches.review', m.id, true).ok);
   const day = new Date(NOW + 2 * 86400000).toISOString().slice(0, 10);
-  const spot = require('../app/js/data/catalog.js').handoffSpots[0].id;
+  const spot = require('../frontend/js/data/catalog.js').handoffSpots[0].id;
   assert.ok(call(db, 'lost', 'matches.proposeHandoff', m.id, { spotId: spot, date: day, time: '12:00' }).ok);
   assert.ok(call(db, 'found', 'matches.acceptHandoff', m.id).ok);
   assert.ok(call(db, 'lost', 'matches.markReturned', m.id).ok);

@@ -1,5 +1,5 @@
 /* FindIt AI — synthetic campus reports for the Neon database (static data).
-   Loaded on the server together with seed.js by resetDemo (server/api/core.js), not in the browser.
+   Loaded on the server together with seed.js by resetDemo (backend/api/core.js), not in the browser.
    - 35 made-up reports from the last 30 days, covering every category, color and building.
    - Owners are 8 synthetic accounts: no real names, and emails under the reserved .invalid domain,
      so they can't receive mail and can't sign in (they have no Neon Auth user).
