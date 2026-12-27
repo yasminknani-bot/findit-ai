@@ -30,7 +30,7 @@
 |---|---|
 | הצהרת נגישות והתאמות נגישות | [PR 5](https://github.com/yasminknani-bot/findit-ai/pull/5) |
 | חיבור ל-Neon: התחברות משתמשים, מסד נתונים ושרת, ו-35 דיווחים סינתטיים | [PR 7](https://github.com/yasminknani-bot/findit-ai/pull/7) |
-| העלאה ל-Railway וחלוקה ל-frontend ול-backend | [PR 8](https://github.com/yasminknani-bot/findit-ai/pull/8), [PR 9](https://github.com/yasminknani-bot/findit-ai/pull/9) |
+| העלאת הפרויקט המשותף ל-Railway וחלוקה ל-frontend ול-backend | [PR 8](https://github.com/yasminknani-bot/findit-ai/pull/8), [PR 9](https://github.com/yasminknani-bot/findit-ai/pull/9) |
 | סרטוני הדרכה | [PR 13](https://github.com/yasminknani-bot/findit-ai/pull/13), [PR 14](https://github.com/yasminknani-bot/findit-ai/pull/14) |
 
 ### זינה מחאמיד
@@ -41,7 +41,9 @@
 | קישור "דלג לתוכן הראשי" וקישור להצהרת הנגישות בכל המסכים | [PR 6](https://github.com/yasminknani-bot/findit-ai/pull/6) |
 | 15 דיווחים סינתטיים ובדיקות דפדפן אוטומטיות | [PR 15](https://github.com/yasminknani-bot/findit-ai/pull/15) |
 | בדיקות לשרתים וכותרות אבטחה | [PR 17](https://github.com/yasminknani-bot/findit-ai/pull/17) |
-| עותק נפרד של הפרויקט, עם Neon ו-Railway משלו | [docs/contributions/zina.md](docs/contributions/zina.md) |
+| העלאה ל-Railway בעותק נפרד: שרתי frontend ו-backend, בסביבות production ו-dev | [האתר](https://frontend-production-1fb7d1f3.up.railway.app), [הקוד](https://github.com/zinamhameed/findit-ai-zina/commit/e9a32cd), [PR 2](https://github.com/zinamhameed/findit-ai-zina/pull/2), [PR 3](https://github.com/zinamhameed/findit-ai-zina/pull/3) |
+| מסד נתונים והתחברות ב-Neon לעותק הנפרד | [PR 1](https://github.com/zinamhameed/findit-ai-zina/pull/1) |
+| פירוט מלא של העבודה | [docs/contributions/zina.md](docs/contributions/zina.md) |
 
 ### חלא אבו ראיה
 
