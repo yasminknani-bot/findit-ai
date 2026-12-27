@@ -41,6 +41,7 @@
 | קישור "דלג לתוכן הראשי" וקישור להצהרת הנגישות בכל המסכים | [PR 6](https://github.com/yasminknani-bot/findit-ai/pull/6) |
 | 15 דיווחים סינתטיים ובדיקות דפדפן אוטומטיות | [PR 15](https://github.com/yasminknani-bot/findit-ai/pull/15) |
 | בדיקות לשרתים וכותרות אבטחה | [PR 17](https://github.com/yasminknani-bot/findit-ai/pull/17) |
+| סרטון הדרכה של 30 שניות: כניסה, דיווח בעזרת הסוכן, התאמה ואימות בעלות | [הסרטון](findit-tutorial-zina-30s.mp4) |
 | העלאה ל-Railway בעותק נפרד: שרתי frontend ו-backend, בסביבות production ו-dev | [האתר](https://frontend-production-1fb7d1f3.up.railway.app), [הקוד](https://github.com/zinamhameed/findit-ai-zina/commit/e9a32cd), [PR 2](https://github.com/zinamhameed/findit-ai-zina/pull/2), [PR 3](https://github.com/zinamhameed/findit-ai-zina/pull/3) |
 | מסד נתונים והתחברות ב-Neon לעותק הנפרד | [PR 1](https://github.com/zinamhameed/findit-ai-zina/pull/1) |
 | פירוט מלא של העבודה | [docs/contributions/zina.md](docs/contributions/zina.md) |
