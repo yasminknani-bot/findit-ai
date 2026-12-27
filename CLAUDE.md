@@ -23,7 +23,7 @@ docs/
   contributions/zina.md   README of Zina's fork: her part, her sites and environments
 start.mjs                 Railway entry point: SERVICE picks frontend or backend
 frontend/                 the MVP (serve it over http, see "Run the app")
-  server.mjs              static server for Railway
+  server.mjs, web.mjs     static server for Railway (web.mjs is the server, server.mjs starts it)
   index.html              entry: redirects to home (and to login when signed out)
   login.html              login / register / demo quick login
   home-feed.html          home
@@ -50,6 +50,7 @@ backend/                  the Neon backend (backend/README.md)
   schema.sql              tables: users, reports, secrets, matches, claims, notifications
   migrate.mjs             applies schema.sql
   seed-demo.mjs           creates the 4 demo accounts in Neon Auth and loads seed.js
+  server.mjs, http.mjs    the same api as a plain Node server for Railway (http.mjs is the server, server.mjs starts it)
   api/index.mjs           the `api` Neon Function: JWT check, Postgres, lock, write-back
   api/core.js             runs store.js for one user (no HTTP/Postgres; tested)
   lib/                    server-side logic
@@ -67,6 +68,7 @@ tests/
   disputes.test.js        several claimants, campus office
   store.test.js           auth, privacy, full report -> match -> claim -> returned flow
   api-core.test.js        the server: requests, users rows, resetDemo, privacy of results, flow over rows
+  servers.test.js         the two Railway servers: requests, size limit, private files, security headers
   synthetic.test.js       synthetic data: coverage, no contact details, the matches it gives
 sites/v1-clean/project/        canvas.json + Main.dc.html  (marketing site, version 1)
 sites/v2-bold/project/         canvas.json + Main.dc.html  (version 2)
