@@ -1,7 +1,7 @@
 /* FindIt AI — the `api` Neon Function.
    POST / with JSON { calls: [{ action: 'reports.listPublic', args: [...] }, ...] }
    and Authorization: Bearer <Neon Auth JWT>. Answers { results: [...] } in the same order.
-   Deploy: neon functions deploy api --src server/api   (see server/README.md)
+   Deploy: neon functions deploy api --src backend/api   (see backend/README.md)
    Env injected by Neon: DATABASE_URL, NEON_AUTH_BASE_URL, NEON_AUTH_JWKS_URL.
    Config var ALLOWED_ORIGINS: comma-separated browser origins (CORS). localhost is always allowed. */
 import { Pool } from '@neondatabase/serverless';

@@ -1,12 +1,12 @@
 /* Creates the four demo accounts in Neon Auth (password from seed.js, the public demo password)
-   and loads the demo data from app/js/data/seed.js through the api function's resetDemo.
+   and loads the demo data from backend/lib/seed.js through the api function's resetDemo.
    Safe to run again: existing accounts are signed in instead of created.
-   Run from the repository folder: node server/seed-demo.mjs
-   Reads the auth and api URLs from app/js/config.js. */
+   Run from the repository folder: node backend/seed-demo.mjs
+   Reads the auth and api URLs from frontend/js/config.js. */
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const seed = require('../app/js/data/seed.js');
-const config = require('../app/js/config.js');
+const seed = require('./lib/seed.js');
+const config = require('../frontend/js/config.js');
 
 const ORIGIN = 'http://localhost'; /* Neon Auth checks the Origin; localhost is allowed */
 const password = seed.DEMO_PASSWORD;

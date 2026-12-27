@@ -1,6 +1,6 @@
 /* FindIt AI — where the app's backend lives. Both URLs are public (no keys or passwords here).
    authUrl: Neon Auth (Managed Better Auth) for the findit-ai Neon project.
-   apiUrl:  the `api` Neon Function (server/api), which runs store.js on the server.
+   apiUrl:  the `api` Neon Function (backend/api), which runs store.js on the server.
    After a new Neon project or branch: `neon neon-auth status` and `neon functions get api`. */
 (function (root, factory) {
   var api = factory();

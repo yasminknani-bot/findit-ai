@@ -35,7 +35,7 @@
 ## ארכיטקטורה
 
 ```
-app/
+frontend/
   home-feed.html  my-reports.html  report-item.html  match-comparison.html   (קיימים)
   login.html  search-browse.html  matches-notifications.html                 (חדשים)
   profile-settings.html  campus-office.html                                   (חדשים)
@@ -104,7 +104,7 @@ findit.feedback       { userId, reportId, rating 1–5 }
 - [x] כותרות בעברית, לוגו תקין
 - [x] נוסח ניטרלי (בלי "לחצי", "לגבר"), בלי אימוג'י ובלי gradient washes
 - [x] נגישות: בלי `user-scalable=no`, בלי `alert()`, בלי FAB כפול, `alt` במקום `data-alt`, יעדי מגע של 44px, `aria-label` לכפתורי אייקון
-- [x] הצהרת נגישות (`app/accessibility.html`) לפי ת"י 5568 / WCAG 2.0 AA, עם קישור ממסך הכניסה ומהפרופיל
+- [x] הצהרת נגישות (`frontend/accessibility.html`) לפי ת"י 5568 / WCAG 2.0 AA, עם קישור ממסך הכניסה ומהפרופיל
 - [x] קישור "דלג לתוכן הראשי" בתחילת כל מסך (מופיע רק בפוקוס מקלדת) וקישור להצהרת הנגישות בתחתית כל מסך, דרך `assets/ui.js`
 - [x] שפת הסטטוס: "הוחזר לבעליו" באמרלד, ו"אבד" במקום "אבוד"
 - [x] נוסח שלא מבטיח זיהוי תמונות (לא ב-MVP) או הצפנה
@@ -149,11 +149,11 @@ findit.feedback       { userId, reportId, rating 1–5 }
 
 ## מעבר לשרת (אחרי ה-MVP הסטטי)
 
-בוצע בענף `feature/neon-db`: פרויקט Neon בשם `findit-ai` (aws-eu-central-1), עם Neon Auth ופונקציה בשם `api`. הפרטים ב-`server/README.md`.
+בוצע בענף `feature/neon-db`: פרויקט Neon בשם `findit-ai` (aws-eu-central-1), עם Neon Auth ופונקציה בשם `api`. הפרטים ב-`backend/README.md`.
 
 - [x] `js/api.js` במקום `adapter-api.js`: אותם שמות כמו ב-`store.js`, אבל כל קריאה אסינכרונית ועוברת לשרת. מסכים שצריכים כמה נתונים שולחים אותם בבקשה אחת (`store.batch`)
 - [x] אימות משתמשים עם Neon Auth (Managed Better Auth). ארבעת חשבונות הדמו הם משתמשים אמיתיים עם הסיסמה `demo1234`
-- [x] מסד נתונים: הטבלאות `users`, `reports`, `secrets`, `matches`, `claims`, `notifications` (`server/schema.sql`)
+- [x] מסד נתונים: הטבלאות `users`, `reports`, `secrets`, `matches`, `claims`, `notifications` (`backend/schema.sql`)
 - [x] הסודות והפרטים המזהים נשמרים רק בשרת, והפרטיות נאכפת בשרת: הפונקציה מריצה את `store.js` בשם המשתמש שב-JWT, ומחזירה רק את התצוגות שלו
 - [x] `match.js` רץ בשרת (אותו קוד)
 - [ ] `agent.js` מוחלף בקריאה למודל שפה, עם אותו פורמט תשובה.

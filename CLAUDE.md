@@ -6,7 +6,7 @@ Product definition (problem, users, survey, success metrics, MVP scope): `docs/p
 MVP work plan (decisions, data model, matching rules; stages 0–1 and the simplified MVP are done): `docs/mvp-plan.md`. Tick its checkboxes as work is done.
 
 The project has four parts:
-1. **App (MVP)**: a working mobile web app in plain HTML + Tailwind CDN. The backend is Neon: Neon Auth for sign-in, Postgres for data, and a Neon Function `api` that runs `store.js` on the server (`server/README.md`).
+1. **App (MVP)**: a working mobile web app in plain HTML + Tailwind CDN. The backend is Neon: Neon Auth for sign-in, Postgres for data, and a Neon Function `api` that runs `store.js` on the server (`backend/README.md`).
 2. **Marketing sites** (אתרי תדמית): three alternative versions, each a Claude Design canvas with one responsive, interactive page.
 3. **Prompts and screenshots**: for rebuilding the sites in other tools (Stitch, etc.).
 4. **Claude Code setup**: subagents, a sound hook, and a Stitch MCP brief.
@@ -20,7 +20,9 @@ stitch-brief.md           brief for an alternative site in Google Stitch
 docs/
   product-definition.md   Hebrew product spec (problem, users, survey, MVP scope)
   mvp-plan.md             work plan, data model, matching rules, what's done
-app/                      the MVP (serve it over http, see "Run the app")
+start.mjs                 Railway entry point: SERVICE picks frontend or backend
+frontend/                 the MVP (serve it over http, see "Run the app")
+  server.mjs              static server for Railway
   index.html              entry: redirects to home (and to login when signed out)
   login.html              login / register / demo quick login
   home-feed.html          home
@@ -39,21 +41,22 @@ app/                      the MVP (serve it over http, see "Run the app")
   js/
     config.js             public URLs of Neon Auth and the api function (no keys)
     api.js                browser: Neon Auth sign-in + FindIt.store, async calls to the api function
-    store.js              data layer: reports, matching, claims, notifications (runs on the SERVER now)
-    adapter-local.js      in-memory/localStorage adapter (used by the tests)
-    match.js              match scoring (weights, 60% threshold), server side
     agent.js              simulated AI agent (Hebrew sentence -> form fields), browser side
     render.js             cards, status chips, tab bar HTML
     data/catalog.js       categories, colors, buildings (placeholder), hand-off spots (browser and server)
-    data/seed.js          demo accounts and demo reports (server side)
-    data/synthetic.js     35 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   screens/                old screenshots of the pre-MVP prototype (reference only)
-server/                   the Neon backend (server/README.md)
+backend/                  the Neon backend (backend/README.md)
   schema.sql              tables: users, reports, secrets, matches, claims, notifications
   migrate.mjs             applies schema.sql
   seed-demo.mjs           creates the 4 demo accounts in Neon Auth and loads seed.js
   api/index.mjs           the `api` Neon Function: JWT check, Postgres, lock, write-back
   api/core.js             runs store.js for one user (no HTTP/Postgres; tested)
+  lib/                    server-side logic
+    store.js              data layer: reports, matching, claims, notifications (runs on the SERVER now)
+    adapter-local.js      in-memory/localStorage adapter (used by the tests)
+    match.js              match scoring (weights, 60% threshold), server side
+    seed.js               demo accounts and demo reports (server side)
+    synthetic.js          35 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   .env                    DATABASE_URL (git-ignored, never commit)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
@@ -81,10 +84,10 @@ No build step. The screens must be served over http(s), not opened from disk. Ne
 Locally (Windows PowerShell, macOS or Linux), from the repository folder:
 
 ```
-npx serve app -l 3000          # or: python -m http.server 3000 --directory app
+npx serve frontend -l 3000          # or: python -m http.server 3000 --directory frontend
 ```
 
-Then open http://localhost:3000. Online, publish `app/` with GitHub Pages under `https://yasminknani-bot.github.io/...` or `https://zinamhameed.github.io/...`.
+Then open http://localhost:3000. Online, publish `frontend/` with GitHub Pages under `https://yasminknani-bot.github.io/...` or `https://zinamhameed.github.io/...`.
 
 The login screen opens first. Sign-in and registration go through Neon Auth. The one-click demo accounts are real Neon Auth users:
 
@@ -110,7 +113,7 @@ node --test tests/*.test.js
 Tests cover:
 - the scoring rules and the agent;
 - the store: auth, privacy, search, and the full report → match → claim → approve → returned flow;
-- the server core (`server/api/core.js`): request checks, users rows, `resetDemo` with Neon Auth ids, no owner ids or secrets in results, and a multi-user flow through the database row format.
+- the server core (`backend/api/core.js`): request checks, users rows, `resetDemo` with Neon Auth ids, no owner ids or secrets in results, and a multi-user flow through the database row format.
 
 They run in Node with an in-memory storage and a fixed clock. They need no browser, network or database.
 
@@ -118,23 +121,23 @@ They run in Node with an in-memory storage and a fixed clock. They need no brows
 
 | To change | Edit |
 |---|---|
-| Buildings, categories, colors, hand-off spots | `app/js/data/catalog.js` (buildings are placeholders; keep ids stable), then redeploy |
-| Demo reports | `app/js/data/seed.js`, redeploy, then "reset demo data" (or `node server/seed-demo.mjs`) |
-| Synthetic static data | `app/js/data/synthetic.js` (`tests/synthetic.test.js` checks coverage, privacy, and that it doesn't match the demo story), then the same redeploy and reset |
-| Demo accounts | `seed.js` **and** `DEMO_EMAILS` in `server/api/index.mjs`, redeploy, then `node server/seed-demo.mjs` |
-| Database tables | `server/schema.sql` + `TABLES` in `server/api/core.js`, then `node --env-file=server/.env server/migrate.mjs` |
-| What the browser may call | `ACTIONS` / `PUBLIC` / `READ_ONLY` in `server/api/core.js` and `FindIt.store` in `app/js/api.js` |
-| Sign-in, session, JWT | `app/js/api.js` (Neon Auth) and `authUser` in `server/api/index.mjs` |
-| Backend URLs | `app/js/config.js` |
-| Match weights and the 60% threshold | `WEIGHTS` / `THRESHOLD` in `app/js/match.js` (update `tests/match.test.js` and the table in `docs/mvp-plan.md`) |
-| Words the AI agent understands | the word tables in `app/js/agent.js` |
-| Notification texts | `TEXT` in `app/js/store.js` |
-| Report fields and validation | `validateReport` / `createReport` in `app/js/store.js`, and the form in `app/report-item.html` |
-| Card and status-chip look, tab bar | `app/js/render.js` |
-| Header, routes, sign-in redirect | `app/assets/ui.js` |
-| Colors, radii, fonts | `app/assets/tailwind-config.js` (keep in sync with `DESIGN.md`) |
+| Buildings, categories, colors, hand-off spots | `frontend/js/data/catalog.js` (buildings are placeholders; keep ids stable), then redeploy |
+| Demo reports | `backend/lib/seed.js`, redeploy, then "reset demo data" (or `node backend/seed-demo.mjs`) |
+| Synthetic static data | `backend/lib/synthetic.js` (`tests/synthetic.test.js` checks coverage, privacy, and that it doesn't match the demo story), then the same redeploy and reset |
+| Demo accounts | `seed.js` **and** `DEMO_EMAILS` in `backend/api/index.mjs`, redeploy, then `node backend/seed-demo.mjs` |
+| Database tables | `backend/schema.sql` + `TABLES` in `backend/api/core.js`, then `node --env-file=backend/.env backend/migrate.mjs` |
+| What the browser may call | `ACTIONS` / `PUBLIC` / `READ_ONLY` in `backend/api/core.js` and `FindIt.store` in `frontend/js/api.js` |
+| Sign-in, session, JWT | `frontend/js/api.js` (Neon Auth) and `authUser` in `backend/api/index.mjs` |
+| Backend URLs | `frontend/js/config.js` |
+| Match weights and the 60% threshold | `WEIGHTS` / `THRESHOLD` in `backend/lib/match.js` (update `tests/match.test.js` and the table in `docs/mvp-plan.md`) |
+| Words the AI agent understands | the word tables in `frontend/js/agent.js` |
+| Notification texts | `TEXT` in `backend/lib/store.js` |
+| Report fields and validation | `validateReport` / `createReport` in `backend/lib/store.js`, and the form in `frontend/report-item.html` |
+| Card and status-chip look, tab bar | `frontend/js/render.js` |
+| Header, routes, sign-in redirect | `frontend/assets/ui.js` |
+| Colors, radii, fonts | `frontend/assets/tailwind-config.js` (keep in sync with `DESIGN.md`) |
 
-Anything under `app/js/store.js`, `match.js`, `catalog.js`, `seed.js` or `server/api/` runs in the function. Changing one of them needs `neon functions deploy api --src server/api`; see `server/README.md`.
+Anything under `backend/lib/`, `backend/api/` or `frontend/js/data/catalog.js` runs in the function. Changing one of them needs `neon functions deploy api --src backend/api`; see `backend/README.md`.
 
 ### Screens
 
@@ -240,8 +243,22 @@ The prompts are written in English, and all site copy stays in Hebrew. When a si
 **Git:** this folder is a git repository (`main`).
 - Commit after every meaningful change.
 - Remote: `github.com/yasminknani-bot/findit-ai`. Work goes on a branch and reaches `main` through a pull request.
-- Run the tests before every commit that touches `app/js/` or `server/`.
-- Never commit `server/.env`, connection strings, API keys or real passwords. The demo password `demo1234` is the only exception, because it is public by design.
+- Run the tests before every commit that touches `frontend/js/` or `backend/`.
+- Branches: `main` is production, `dev` is for trying changes. Every new feature gets its own branch from `dev`.
+- After building a feature, run the unit tests and an end-to-end regression of the report -> match -> claim -> returned flow.
+- Run a security review (`/security-review`) before opening the pull request. Open it only after the tests, the regression and the review pass.
+
+## Railway
+
+Two services from this repository, both with start command `npm start`:
+
+| Service | Variables |
+|---|---|
+| `backend` | `SERVICE=backend`, `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `ALLOWED_ORIGINS` (the frontend URL) |
+| `frontend` | `SERVICE=frontend`, `AUTH_URL` (same as `NEON_AUTH_BASE_URL`), `API_URL` (the backend URL) |
+
+The frontend URL must also be a trusted domain in Neon Auth. The `dev` environment uses the Neon branch `dev`.
+- Never commit `backend/.env`, connection strings, API keys or real passwords. The demo password `demo1234` is the only exception, because it is public by design.
 
 ## Conventions (all parts)
 

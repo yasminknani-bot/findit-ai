@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const agent = require('../app/js/agent.js');
+const agent = require('../frontend/js/agent.js');
 const { NOW, day } = require('./helpers.js');
 
 test('the example from the product spec fills type, category, color, building', () => {

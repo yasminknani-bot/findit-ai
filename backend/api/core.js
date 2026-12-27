@@ -1,5 +1,5 @@
 /* FindIt AI — the server side of the api function, without HTTP or Postgres (so tests can run it).
-   It runs the same app/js/store.js the browser used to run, for one signed-in user:
+   It runs the same backend/lib/store.js the browser used to run, for one signed-in user:
    1. load every collection (rows -> store objects),
    2. make sure the caller has a users row (first visit after signing up with Neon Auth),
    3. call the store methods named in the request, as that user,
@@ -8,11 +8,11 @@
    only for its two participants, and the campus office sees only suspended disputes. The browser
    never gets the raw collections. */
 'use strict';
-const catalog = require('../../app/js/data/catalog.js');
-const seed = require('../../app/js/data/seed.js');
-const synthetic = require('../../app/js/data/synthetic.js');
-const matcher = require('../../app/js/match.js');
-const { createStore } = require('../../app/js/store.js');
+const catalog = require('../../frontend/js/data/catalog.js');
+const seed = require('../lib/seed.js');
+const synthetic = require('../lib/synthetic.js');
+const matcher = require('../lib/match.js');
+const { createStore } = require('../lib/store.js');
 
 /* ---------- tables: store object key <-> column ---------- */
 /* [jsKey, column, kind, default]. kind: text | int | bool | ts (timestamptz) | date | json */
