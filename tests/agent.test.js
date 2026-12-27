@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const agent = require('../frontend/js/agent.js');
-const { NOW, day } = require('./helpers.js');
+const { NOW, day, catalog } = require('./helpers.js');
 
 test('the example from the product spec fills type, category, color, building', () => {
   const r = agent.parse('איבדתי ארנק שחור ליד הספרייה', NOW);
@@ -30,4 +30,11 @@ test('weekday means the most recent past one; student card beats wallet', () => 
 });
 test('empty text asks every question', () => {
   assert.equal(agent.parse('', NOW).questions.length, 5);
+});
+
+test('the pilot building has a real name, and the agent knows it', () => {
+  assert.equal(catalog.pilotBuilding().label, 'בניין מדעי החברה');
+  catalog.buildings.forEach((b) => assert.ok(!/[[\]]/.test(b.label), 'placeholder label: ' + b.label));
+  assert.equal(agent.parse('איבדתי ארנק שחור בבניין מדעי החברה', NOW).fields.buildingId, 'pilot');
+  assert.equal(agent.parse('איבדתי ארנק שחור בבניין מדעי הרוח', NOW).fields.buildingId, 'humanities');
 });
