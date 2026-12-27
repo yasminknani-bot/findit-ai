@@ -14,6 +14,7 @@ The project has four parts:
 ## Repository layout
 
 ```
+README.md                 project page on GitHub (Hebrew): the site, the team, who did what
 CLAUDE.md                 this file
 DESIGN.md                 design system (tokens + rules), source of truth for the look
 stitch-brief.md           brief for an alternative site in Google Stitch
