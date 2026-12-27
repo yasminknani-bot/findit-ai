@@ -1,10 +1,11 @@
 /* FindIt AI — synthetic campus reports for the Neon database (static data).
    Loaded on the server together with seed.js by resetDemo (backend/api/core.js), not in the browser.
-   - 35 made-up reports from the last 30 days, covering every category, color and building.
+   - 50 made-up reports from the last 30 days, covering every category, color and building.
+     15 of them (r36-r50) are from the last week.
    - Owners are 8 synthetic accounts: no real names, and emails under the reserved .invalid domain,
      so they can't receive mail and can't sign in (they have no Neon Auth user).
    - No names, phone numbers or emails in any text. Secret marks are generic.
-   - Pairs are built to give possible matches among themselves (about 12), and colors, dates and
+   - Pairs are built to give possible matches among themselves (about 16), and colors, dates and
      buildings are chosen so they don't match the demo story in seed.js (tests/synthetic.test.js). */
 (function (root, factory) {
   var api = factory();
@@ -75,7 +76,24 @@
       ['r33', 7, 'found', 'bottles', 'white', '', 'כוס תרמית לבנה', 'כוס קפה תרמית לבנה עם מכסה.', 'pilot', 'מטבחון קומה 2', 9],
       /* finished: closed by the owner, and returned */
       ['r34', 3, 'lost', 'bottles', 'red', '', 'בקבוק ספורט אדום', 'בקבוק ספורט אדום עם פיית שתייה.', 'dorms', 'חדר הכושר', 27, 'closed'],
-      ['r35', 5, 'lost', 'other', 'gray', '', 'שעון יד כסוף', 'שעון יד כסוף עם רצועת מתכת.', 'gate', 'תחנת האוטובוס הראשונה', 14, 'returned']
+      ['r35', 5, 'lost', 'other', 'gray', '', 'שעון יד כסוף', 'שעון יד כסוף עם רצועת מתכת.', 'gate', 'תחנת האוטובוס הראשונה', 14, 'returned'],
+
+      /* the last week: 15 newer reports (4 pairs that match each other, 7 with no match yet) */
+      ['r36', 1, 'lost', 'bottles', 'other', '', 'בקבוק מים צבעוני', 'בקבוק פלסטיק עם פסים בכמה צבעים.', 'cafeteria', 'ליד מכונות השתייה', 4],
+      ['r37', 2, 'found', 'bottles', 'other', '', 'בקבוק צבעוני', 'בקבוק מים צבעוני שנשאר על שולחן.', 'cafeteria', 'ליד מכונות השתייה', 3],
+      ['r38', 3, 'lost', 'clothing', 'gray', '', 'סוודר אפור', 'סוודר צמר אפור עם צווארון עגול.', 'dorms', 'חדר המשותף', 2],
+      ['r39', 4, 'found', 'clothing', 'gray', '', 'סוודר צמר אפור', 'סוודר אפור שהיה מונח על הספה.', 'dorms', 'חדר המשותף', 1],
+      ['r40', 5, 'lost', 'wallets', 'blue', '', 'ארנק כחול מבד', 'ארנק בד כחול עם סקוץ\'.', 'gate', 'תחנת האוטובוס השנייה', 4],
+      ['r41', 6, 'found', 'wallets', 'blue', '', 'ארנק כחול', 'ארנק בד כחול שנמצא ליד התחנה.', 'gate', 'תחנת האוטובוס השנייה', 3],
+      ['r42', 7, 'lost', 'electronics', 'blue', 'Logitech', 'עכבר אלחוטי כחול', 'עכבר אלחוטי כחול של לוג׳יטק.', 'pilot', 'מעבדת המחשבים', 5],
+      ['r43', 8, 'found', 'electronics', 'blue', 'Logitech', 'עכבר מחשב כחול', 'עכבר אלחוטי כחול שנשאר ליד עמדה.', 'pilot', 'מעבדת המחשבים', 4],
+      ['r44', 2, 'lost', 'student-card', 'red', '', 'כרטיס סטודנט בנרתיק אדום', 'כרטיס סטודנט בנרתיק סיליקון אדום.', 'cafeteria', 'ליד הקופות', 1],
+      ['r45', 3, 'found', 'other', 'red', '', 'מחברת ספירלה אדומה', 'מחברת ספירלה אדומה עם סיכומי הרצאות.', 'dorms', 'חדר הלימוד', 2],
+      ['r46', 4, 'found', 'bags', 'white', '', 'תיק בד לבן', 'תיק בד לבן ובו ספר וקלסר.', 'library', 'קומה 2', 0],
+      ['r47', 5, 'lost', 'keys', 'gray', '', 'מפתח עם מחזיק מתכת', 'מפתח אחד על מחזיק מתכת עגול.', 'cafeteria', 'שולחנות המרפסת', 3],
+      ['r48', 6, 'found', 'clothing', 'other', '', 'זוג כפפות צבעוניות', 'כפפות צמר בכמה צבעים.', 'library', 'קומה 4', 1],
+      ['r49', 7, 'lost', 'bags', 'red', '', 'תיק אוכל אדום', 'תיק אוכל קטן ומבודד בצבע אדום.', 'gate', 'שער הכניסה הראשי', 0],
+      ['r50', 8, 'found', 'student-card', 'black', '', 'כרטיס סטודנט', 'כרטיס סטודנט בנרתיק שחור, נמצא על המדרגות.', 'humanities', 'כניסה דרומית', 0]
     ];
 
     var reports = rows.map(function (x, i) {

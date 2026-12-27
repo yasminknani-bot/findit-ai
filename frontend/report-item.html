@@ -238,7 +238,7 @@
     const el = $('result');
     el.innerHTML = '<div class="rounded-md bg-emerald-100 text-emerald-700 p-space-md flex items-start gap-space-sm"><span aria-hidden="true" class="material-symbols-outlined">check_circle</span><div><h2 class="font-headline-sm text-headline-sm">הדיווח פורסם</h2><p class="font-body-sm text-body-sm">"' + R.esc(r.title) + '" נוסף למאגר. פרטי הקשר שלכם והסימן הסודי לא מוצגים לאף אחד.</p></div></div>'
       + (res.matches.length
-        ? '<h2 class="font-headline-sm text-headline-sm">נמצאו ' + res.matches.length + ' התאמות אפשריות</h2><p class="font-body-sm text-body-sm text-on-surface-variant">זו הצעה בלבד. הבעלות נקבעת רק אחרי בדיקת פרטים מזהים.</p><div class="flex flex-col gap-space-xs">' + list + '</div>'
+        ? '<h2 class="font-headline-sm text-headline-sm">' + (res.matches.length === 1 ? 'נמצאה התאמה אפשרית אחת' : 'נמצאו ' + res.matches.length + ' התאמות אפשריות') + '</h2><p class="font-body-sm text-body-sm text-on-surface-variant">זו הצעה בלבד. הבעלות נקבעת רק אחרי בדיקת פרטים מזהים.</p><div class="flex flex-col gap-space-xs">' + list + '</div>'
         : '<div class="rounded-md bg-surface-container-low p-space-md"><p class="font-label-lg text-label-lg">עוד אין התאמה</p><p class="font-body-sm text-body-sm text-on-surface-variant">כשיתפרסם דיווח מתאים, תקבלו התראה במסך ההתאמות.</p></div>')
       + '<div class="flex flex-wrap gap-space-xs"><a class="' + R.BTN.primary + '" href="my-reports.html">לדיווחים שלי</a><a class="' + R.BTN.quiet + '" href="report-item.html">דיווח נוסף</a></div>';
     el.classList.remove('hidden'); el.classList.add('flex'); el.focus();
