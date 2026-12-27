@@ -21,6 +21,13 @@ test('at least 30 reports from the last month, covering every category, color an
   assert.equal(new Set(data.reports.map((r) => r.id)).size, data.reports.length);
 });
 
+test('15 newer reports from the last week', () => {
+  const weekAgo = new Date(NOW - 7 * DAY).toISOString().slice(0, 10);
+  const recent = data.reports.filter((r) => Number(r.id.slice(5)) >= 36);
+  assert.equal(recent.length, 15);
+  recent.forEach((r) => assert.ok(r.date >= weekAgo, r.id + ' ' + r.date));
+});
+
 test('no real names or contact details', () => {
   data.users.forEach((u) => {
     assert.match(u.email, /^synthetic-\d\d@findit\.invalid$/);   /* reserved domain: can't receive mail */
@@ -51,7 +58,7 @@ test('after resetDemo: synthetic pairs match each other, and the demo story is u
   const col = (k) => t.cols.findIndex(([js]) => js === k);
   const matches = out.changes.matches.upsert.map((r) => ({ lost: r[col('lostId')], found: r[col('foundId')], score: r[col('score')] }));
   const syn = matches.filter((m) => m.lost.startsWith('syn-'));
-  assert.ok(syn.length >= 10, 'synthetic matches: ' + syn.length);
+  assert.ok(syn.length >= 14, 'synthetic matches: ' + syn.length);
   syn.forEach((m) => assert.ok(m.found.startsWith('syn-'), 'synthetic report matched a demo report: ' + JSON.stringify(m)));
   assert.ok(syn.every((m) => m.score >= 60));
   /* one found item with two possible owners */

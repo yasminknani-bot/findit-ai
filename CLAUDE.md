@@ -20,6 +20,7 @@ stitch-brief.md           brief for an alternative site in Google Stitch
 docs/
   product-definition.md   Hebrew product spec (problem, users, survey, MVP scope)
   mvp-plan.md             work plan, data model, matching rules, what's done
+  contributions/zina.md   README of Zina's fork: her part, her sites and environments
 start.mjs                 Railway entry point: SERVICE picks frontend or backend
 frontend/                 the MVP (serve it over http, see "Run the app")
   server.mjs              static server for Railway
@@ -56,8 +57,9 @@ backend/                  the Neon backend (backend/README.md)
     adapter-local.js      in-memory/localStorage adapter (used by the tests)
     match.js              match scoring (weights, 60% threshold), server side
     seed.js               demo accounts and demo reports (server side)
-    synthetic.js          35 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
+    synthetic.js          50 synthetic reports + 8 synthetic owners, loaded with the seed (server side)
   .env                    DATABASE_URL (git-ignored, never commit)
+e2e/                      Playwright browser tests (read-only; local servers or BASE_URL)
 tests/
   helpers.js              shared setup (fixed clock, in-memory storage)
   match.test.js           scoring rules
@@ -117,6 +119,17 @@ Tests cover:
 
 They run in Node with an in-memory storage and a fixed clock. They need no browser, network or database.
 
+### Run the browser tests
+
+```
+npm ci --prefix e2e
+npm test --prefix e2e
+```
+
+- With `BASE_URL=<site url>` they test a deployed site. Without it both servers start locally, which needs `npm ci` in the root and `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL`, `ALLOWED_ORIGINS`, `AUTH_URL` and `API_URL` in `backend/.env` (dev database).
+- They use Microsoft Edge. Set `PW_CHANNEL=chrome` for Chrome.
+- They only read data, so they are safe on every environment.
+
 ### Where to change what
 
 | To change | Edit |
@@ -172,8 +185,8 @@ Anything under `backend/lib/`, `backend/api/` or `frontend/js/data/catalog.js` r
 - `ui.js` renders the header (`<header data-app-header data-title data-back>`) and tab bar (`<nav data-tabbar="active-path">`), adds a skip link to `<main>` and an accessibility-statement footer after it (skipped when `<main>` already links to the statement), redirects signed-out visitors to `login.html?next=…`, and routes `data-path` links (`FindIt.routes`).
 - Statuses: report `lost` / `found` / `possible_match` / `verifying` / `suspended` / `returned` / `closed`; match `possible` / `claimed` / `more_info` / `suspended` / `approved` / `rejected` / `returned` / `closed`.
 - `resetDemo` also loads `synthetic.js`:
-  - 35 made-up reports from the last 30 days, covering every category, color and building.
-  - 12 possible matches among them.
+  - 50 made-up reports from the last 30 days (15 of them from the last week), covering every category, color and building.
+  - 16 possible matches among them.
   - 8 owners named "חשבון בדיקה 01–08", with emails under the reserved `findit.invalid` domain. They have no Neon Auth user, so they can't sign in.
 - Seed data is loaded by `resetDemo` on the server, which maps the seed ids (`u-lost`, …) to the demo accounts' Neon Auth ids by email. Matches are computed by `match.js`, not seeded. `SCHEMA_VERSION` only matters to the local store used in tests.
 
