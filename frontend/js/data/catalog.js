@@ -27,11 +27,11 @@
     { id: 'other', label: 'אחר / שילוב', family: 'other', swatch: null }
   ];
 
-  /* PLACEHOLDER: replace with the real list of main buildings on the Mount Scopus campus.
-     Keep the ids stable once real data exists; reports store buildingId. */
+  /* The pilot building is real. The others are PLACEHOLDERS: replace with the real
+     list of main buildings on the Mount Scopus campus. Keep the ids stable once real data exists; reports store buildingId. */
   var campus = 'קמפוס הר הצופים';
   var buildings = [
-    { id: 'pilot', label: '[שם הבניין של המחלקה]', pilot: true },
+    { id: 'pilot', label: 'בניין מדעי החברה', pilot: true },
     { id: 'library', label: 'הספרייה המרכזית' },
     { id: 'humanities', label: 'בניין מדעי הרוח' },
     { id: 'cafeteria', label: 'הקפיטריה הראשית' },

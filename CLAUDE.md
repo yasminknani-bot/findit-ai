@@ -18,6 +18,7 @@ README.md                 project page on GitHub (Hebrew): the site, the team, w
 CLAUDE.md                 this file
 DESIGN.md                 design system (tokens + rules), source of truth for the look
 stitch-brief.md           brief for an alternative site in Google Stitch
+findit-tutorial-*.mp4     30-second tutorial videos (general, Yasmin's, Zina's)
 docs/
   product-definition.md   Hebrew product spec (problem, users, survey, MVP scope)
   mvp-plan.md             work plan, data model, matching rules, what's done
