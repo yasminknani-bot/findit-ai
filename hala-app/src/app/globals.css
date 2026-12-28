@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Heebo", system-ui, sans-serif;
+  --color-paper: #f5f7f4;
+  --color-ink: #16302b;
+  --color-muted: #55675f;
+  --color-line: #d3ddd6;
+  --color-brand: #0c6b58;
+  --color-brand-dark: #084c3f;
+  --color-brand-soft: #dff0e9;
+  --color-lost: #a33b12;
+  --color-lost-soft: #fde9dd;
+  --color-warn-soft: #fff3cc;
+  --color-danger: #a5202f;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1 { @apply text-2xl font-bold; }
+  h2 { @apply text-lg font-bold; }
+  a { @apply underline-offset-4; }
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 2px; }
+}
+
+@utility btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg px-4 py-2 font-semibold transition-colors disabled:cursor-wait disabled:opacity-60; }
+@utility btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+@utility btn-plain { @apply btn border border-line bg-white hover:bg-brand-soft; }
+@utility btn-danger { @apply btn border border-danger bg-white text-danger hover:bg-lost-soft; }
+@utility field { @apply min-h-11 w-full rounded-lg border border-muted/50 bg-white px-3 py-2; }
+@utility panel { @apply rounded-xl border border-line bg-white p-4; }
+
+@layer components {
+  /* תגית מזוודה: חור מנוקב וקו תפר */
+  .tag { @apply relative rounded-xl border border-line bg-white p-4 ps-12; }
+  .tag::before { content: ""; @apply absolute start-4 top-5 size-4 rounded-full border-2 border-line bg-paper; }
+  .tag::after { content: ""; @apply absolute inset-y-3 start-10 border-s-2 border-dashed border-line; }
+  .tag-lost::before { @apply border-lost; }
+  .tag-found::before { @apply border-brand; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

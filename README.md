@@ -14,7 +14,7 @@
 |---|---|---|
 | יסמין קנאני | [yasminknani-bot](https://github.com/yasminknani-bot) | [לצפייה](https://github.com/yasminknani-bot/findit-ai/commits/main?author=yasminknani-bot) |
 | זינה מחאמיד | [zinamhameed](https://github.com/zinamhameed) | [לצפייה](https://github.com/yasminknani-bot/findit-ai/commits/main?author=zinamhameed) |
-| חלא אבו ראיה | [halaaboraya](https://github.com/halaaboraya) | [לצפייה](https://github.com/yasminknani-bot/findit-ai/commits/main?author=halaaboraya) |
+| חלא אבו ראיה | [halaaboraya](https://github.com/halaaboraya), [findit24ai](https://github.com/findit24ai) | [halaaboraya](https://github.com/yasminknani-bot/findit-ai/commits/main?author=halaaboraya), [findit24ai](https://github.com/yasminknani-bot/findit-ai/commits/main?author=findit24ai) |
 
 ## מי עשתה מה
 
@@ -51,6 +51,12 @@
 | מה | היכן רואים |
 |---|---|
 | מסמך הצוות | [PR 12](https://github.com/yasminknani-bot/findit-ai/pull/12) |
+| גרסה נפרדת של FindIt AI ב-Next.js: דיווחים, חיפוש, התאמות והתראות, תביעת בעלות, הודעות לתיאום, עוזר מבוסס כללים ומסך ניהול | [hala-app](hala-app), [commit 8e22dbd](https://github.com/yasminknani-bot/findit-ai/commit/8e22dbd) |
+| הצהרת נגישות ותיקון "דילוג לתוכן" בגרסה הנפרדת | [commit 8b2a3a5](https://github.com/yasminknani-bot/findit-ai/commit/8b2a3a5) |
+| מעבר ל-Neon PostgreSQL ואבטחת התחברות בגרסה הנפרדת: גיבוב סיסמאות, הגבלת ניסיונות ותוקף sessions | [commit 9585a8d](https://github.com/yasminknani-bot/findit-ai/commit/9585a8d) |
+| בדיקות יחידה, אינטגרציה ודפדפן לגרסה הנפרדת | [hala-app/tests](hala-app/tests) |
+
+הגרסה הנפרדת נמצאת בתיקייה `hala-app` ואינה חלק מהאתר המשותף. הקוד נכתב בעזרת Claude Code.
 
 ## הרצה ובדיקות
 
